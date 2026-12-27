@@ -3319,7 +3319,7 @@ async function renderGallery() {
 const UCRET_ETIKET = {
   bedava: { metin: 'Bedava', sinif: 'iyi' },
   yerel: { metin: 'Yerel (bedava)', sinif: 'iyi' },
-  kredili: { metin: 'Kredili', sinif: 'orta' },
+  kredili: { metin: 'Ucretli', sinif: 'orta' },
   degisir: { metin: 'Degisir', sinif: '' },
   yok: { metin: '-', sinif: '' },
 };

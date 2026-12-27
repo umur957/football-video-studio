@@ -27,7 +27,7 @@ node ff-yol.js               # checks ffmpeg (install: winget install Gyan.FFmpe
 node panel.js                # panel at http://localhost:4173   (or hand the repo to Claude Code / Codex: see AGENTS.md)
 ```
 
-Free path (no keys): Wikimedia, Openverse, NASA and museum images · Edge voice (unofficial, may break) with an automatic fallback to your OS voice (`--motor sistem`) · ffmpeg. Optional keys: Pexels/Pixabay/Unsplash/Smithsonian/Europeana (more images, stock video), Azure/Piper/VoxCPM2 (voices), vidIQ (paid AI clips via `vidiq-klip.js`, and the **AI Studio** `studyo.js`: turn your own photos/videos into cartoon, anime, 3D or claymation shorts; dry-run by default), fal.ai (lip-sync in `film.js kur --dudak`). `node kaynak-dene.js` live-tests every image source. Details below (Turkish).
+Free path (no keys): Wikimedia, Openverse, NASA and museum images · Edge voice (unofficial, may break) with an automatic fallback to your OS voice (`--motor sistem`) · ffmpeg. Optional keys: Pexels/Pixabay/Unsplash/Smithsonian/Europeana (more images, stock video), Azure (voice, paid above a monthly free quota), Piper/VoxCPM2 (free local voices), vidIQ (paid AI clips via `vidiq-klip.js`, and the **AI Studio** `studyo.js`: turn your own photos/videos into cartoon, anime, 3D or claymation shorts; dry-run by default), fal.ai (paid lip-sync in `film.js kur --dudak`). `node kaynak-dene.js` live-tests every image source. Details below (Turkish).
 
 > ⚠️ **Sıradan bir sohbet penceresi yetmez.** ChatGPT'ye / Claude sohbetine depo bağlantısı yapıştırınca "Vidarc yerel bir araç, burada çalıştıramam" cevabı gelir; haklıdır, çünkü komut çalıştıramaz. **Komut çalıştıran bir ajan** gerekir (Claude Code, Codex uygulaması/komut satırı). Kurulum ve sık sorunlar: [`docs/CODEX.md`](docs/CODEX.md); her şeyi tek komutla denetle: `node araclar/doktor.js`. / A plain chat window cannot run Vidarc; you need an agent that can run commands (Claude Code, Codex app/CLI). See `docs/CODEX.md`.
 
@@ -69,7 +69,7 @@ bitmiş MP4 + SRT + kapak (JPG) + YAYIN-PAKETI.md (başlık, açıklama, bölüm
 | Hook overlay (first-3-s text) | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Scheduled YouTube upload | ✅ | ❌ | ✅ | ❌ | ❌ |
 | AI influencer studio | ✅ Ai Infapp | ❌ | ✅ (paid) | ❌ | ❌ |
-| AI clip generation (Seedance/Veo/Kling) | ✅ via vidIQ | ❌ | ✅ (paid) | ❌ | ✅ |
+| AI clip generation (Seedance/Veo/Kling) | ✅ via vidIQ (paid) | ❌ | ✅ (paid) | ❌ | ✅ |
 | 15 UI languages | ✅ | ❌ | partial | ❌ | partial |
 | Agent-ready (Claude Code / Codex) | ✅ | ❌ | ❌ | ❌ | ❌ |
 
@@ -137,9 +137,9 @@ Panelin **Kaynaklar** sekmesinden girilir (kaydedince otomatik test edilir, sili
 
 | Anahtar | Ne için | Zorunlu mu |
 |---|---|---|
-| **`ANTHROPIC_API_KEY`** (Claude) | senaryo yazımı (daha iyi kalite); `ANTHROPIC_MODEL` ile model seçilir | Senaryo için **ikisinden en az biri** — ya da senaryoyu kendin yaz |
+| **`ANTHROPIC_API_KEY`** (Claude, **ücretli**) | senaryo yazımı (daha iyi kalite), kullandıkça ücretlenir; `ANTHROPIC_MODEL` ile model seçilir | Senaryo için **ikisinden en az biri** — ya da senaryoyu kendin yaz |
 | `OLLAMA_MODEL`, `GROQ_API_KEY`+`GROQ_MODEL`, `OPENROUTER_API_KEY`+`OPENROUTER_MODEL` (`:free`), `CF_METIN_MODEL`, `MISTRAL_API_KEY`+`MISTRAL_MODEL`, `GEMINI_API_KEY`+`GEMINI_MODEL` | Claude anahtarı yokken `senaryo-claude.js` ve `altyazi-cevir.js` (betikle ya da panelden) için ücretsiz yedek (`lib/metin-saglayici.js`); yerel Ollama anahtarsızdır; panelde Kaynaklar → «Ücretsiz metin sağlayıcıları» | hayır |
-| **`VIDIQ_KEY`** | senaryo yazımı (yedek motor), başlık puanlama, trend/viral analiz, performans; `vidiq-klip.js` ile AI video klibi (**kredi harcar**: kuru çalışma, `--butce` ve `--onay` korumalı) | |
+| **`VIDIQ_KEY`** (**ücretli** üyelik) | senaryo yazımı (yedek motor), başlık puanlama, trend/viral analiz, performans; `vidiq-klip.js` ile AI video klibi (**kredi harcar**: kuru çalışma, `--butce` ve `--onay` korumalı) | |
 | `PEXELS_KEY`, `PIXABAY_KEY` | görsel kalitesini ve isabetini artırır; ayrıca `video-bul.js` ile **stok video** (ücretsiz) | hayır |
 | `UNSPLASH_KEY`, `SMITHSONIAN_KEY`, `EUROPEANA_KEY` | ek görsel kaynakları (ücretsiz kayıt); Smithsonian ve Europeana yalnız sanat/tarih sahnelerinde, yalnız CC0/açık lisanslı eserler | hayır |
 | `FAL_KEY` | `film.js kur --dudak`: bulutta dudak senkronu (fal.ai LatentSync, **ücretli**) | hayır |
@@ -147,8 +147,8 @@ Panelin **Kaynaklar** sekmesinden girilir (kaydedince otomatik test edilir, sili
 | `COMFYUI_URL`+`COMFYUI_MODEL` (ya da `COMFYUI_IS_AKISI`) | kendi bilgisayarındaki ComfyUI ile sınırsız AI görsel (GPU); açıksa ilk denenir, yalnız yerel adres | hayır |
 | `CHATTERBOX_PYTHON` | yerel Chatterbox sesi (Türkçe dahil 23 dil, duygu ayarı, GPU önerilir): `--motor chatterbox` | hayır |
 | `BLENDER_YOL` | 3B modelden tanıtım videosu (`node model-video.js model.glb`); boşsa Blender kendiliğinden bulunur | hayır |
-| `CF_ACCOUNT_ID`+`CF_API_TOKEN`, `TOGETHER_KEY`, `HF_TOKEN` | AI görsel üretimi (sıra: Pollinations → Cloudflare; Together ve Hugging Face artık ücretsiz değil, yalnız `GORSEL_TOGETHER_AC=1` / `GORSEL_HF_AC=1` ile denenir) | hayır |
-| `AZURE_SPEECH_KEY`+`AZURE_SPEECH_REGION` | resmî Azure Speech sesi (Edge sesi başarısız olursa yedek) | hayır |
+| `CF_ACCOUNT_ID`+`CF_API_TOKEN`, `TOGETHER_KEY`, `HF_TOKEN` | AI görsel üretimi (sıra: Pollinations → Cloudflare; Together ve Hugging Face **ücretli**, yalnız `GORSEL_TOGETHER_AC=1` / `GORSEL_HF_AC=1` ile denenir) | hayır |
+| `AZURE_SPEECH_KEY`+`AZURE_SPEECH_REGION` | resmî Azure Speech sesi (Edge sesi başarısız olursa yedek); ayda 500 bin karakter ücretsiz, üstü **ücretli** | hayır |
 | `PIPER_YOL`+`PIPER_MODEL` | yerel, internetsiz ses (Piper) | hayır |
 | `VOXCPM_KOK` (isteğe bağlı `VOXCPM_PYTHON`) | yerel VoxCPM2 sesi: `sesler/voxcpm2/` içindeki 14 hazır yapay ses (7 Türkçe + İngilizce, Almanca, İspanyolca, Fransızca, Japonca, Rusça, Çince anlatıcı). NVIDIA ekran kartı (≥4 GB) ister; kurulum ve lisans: [`sesler/voxcpm2/README.md`](sesler/voxcpm2/README.md) | hayır |
 

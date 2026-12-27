@@ -260,7 +260,7 @@ kendi başına büyütme de yapmaz):
 | Araç | Maliyet | Not |
 |---|---|---|
 | **Yerel Stable Diffusion (A1111/Forge)** | **Ücretsiz, sınırsız** | Real-ESRGAN hazır gelir. Görsel üretimini başka yerden alsan bile büyütmeyi buraya yaptırabilirsin. |
-| Replicate (Real-ESRGAN vb.) | Çok ucuz | GPU'n yoksa en pratik yol |
+| Replicate (Real-ESRGAN vb.) | Ücretli, çok ucuz | GPU'n yoksa en pratik yol |
 | Özel büyütme API'si | Değişir | Upscayl sunucusu, kendi kurulumun, herhangi bir servis |
 | Kapalı | — | Varsayılan |
 
@@ -650,11 +650,11 @@ oradaki "Referans görsel" sütunu **senin ayarına göre** hesaplanır.
 |---|---|---|---|---|---|
 | **Pollinations.ai** (varsayılan) | Bedava | Düşük | ✗ | 686×858 | Hiçbir şey |
 | API yok — sadece prompt | — | Üretmez | ✗ | — | Hiçbir şey |
-| Leonardo.ai | Kredili | Orta | ✗ | Modele göre | API Key |
-| OpenAI (gpt-image / DALL·E 3) | Kredili | Orta | ✗ | 1024×1792 | API Key |
-| Stability AI | Kredili | Orta | ✗ | 1536×1536 | API Key |
-| **Replicate** | Kredili | Yüksek | ⚙ | Modele göre | API Token + model + referans alanı |
-| **fal.ai** | Kredili | Yüksek | ⚙ | Modele göre | API Key + model yolu + referans alanı |
+| Leonardo.ai | Ücretli | Orta | ✗ | Modele göre | API Key |
+| OpenAI (gpt-image / DALL·E 3) | Ücretli | Orta | ✗ | 1024×1792 | API Key |
+| Stability AI | Ücretli | Orta | ✗ | 1536×1536 | API Key |
+| **Replicate** | Ücretli | Yüksek | ⚙ | Modele göre | API Token + model + referans alanı |
+| **fal.ai** | Ücretli | Yüksek | ⚙ | Modele göre | API Key + model yolu + referans alanı |
 | **Yerel Stable Diffusion** (A1111/Forge) | Yerel | Yüksek | ✓ | Donanımın kadar | `--api` ile açık WebUI |
 | **Yerel ComfyUI** | Yerel | Yüksek | ⚙ | Donanımın kadar | Workflow JSON + `{{reference}}` |
 | **Özel API** | Değişir | Değişir | ⚙ | Değişir | URL + başlıklar + gövde şablonu |
