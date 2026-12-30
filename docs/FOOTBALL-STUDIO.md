@@ -82,3 +82,14 @@ node football-yap.js messi-mbappe-yatay --preview
 ```
 
 Manuel onaylı kaynak `Images/ust.jpg` ve `Images/alt.jpg` dosyaları yeni işin `players/ust/portrait.jpg` ve `players/alt/portrait.jpg` dosyalarına kopyalanır; ortak fotoğraf kütüphanesi ve eski iş korunur. Tanımdaki sayılar, görünen metinler ve ölçü kazananından türetilen yön aktarılır; yeni motor kategori skorunu hesaplar, beraberlikleri dürüst gösterir. Kaynak alanı ve mevcut atıf dosyaları taşınır; eksik atıfları kullanıcı tamamlar. Alternatif kazanan fotoğraflarını yeni işin oyuncu klasörlerine ekleyebilirsin. İzinli yerel müzik için dönüştürme komutuna `--muzik ".\uretim\football-pilot\music.mp3"` ekle (dosya mevcutsa). Müzik yoksa çıktı sessizdir; mevcut ortak müzik varsa aynı öncelik kuralları geçerlidir. Var olan hedef iş ezilmez. Test: `node --test test/football-donustur.test.js`.
+
+
+## Sezon istatistiklerini çekme
+
+```powershell
+node football-sezon.js l_0bfbkO 2026/2027
+```
+
+Lig kimliği, önceki bağlantı testindeki Champions League kimliğidir; farklı lig için `node football-veri.js ligler`. Tamamlanmış maçlar listesi bir kez, her maçın oyuncu istatistiği bir kez çekilir. Aynı sezonun 24 saatten yeni yerel maç önbelleği tekrar kullanılır. `--yenile` açıkça tüm maçları yeniden çeker. API hatasında durur; tamamlanan maç önbellekleri korunur. Anahtar yalnız yerel .env'de tutulur; sızıntıda yenile.
+
+Çıktı `uretim/football-data/season-l_0bfbkO-2026-2027/season.json`. İstatistikler oyuncu ID'si ve iç alan anahtarına göre toplanır. Eksik/null veya çelişkili ölçü sıfır sayılmaz; toplam yalnız ilgili ölçünün mevcut oyuncu kayıtlarının tamamında bulunması halinde hesaplanır. Pas yüzdesi başarılı pasların toplamı / denenen pasların toplamıdır, maç yüzdelerinin basit ortalaması değildir. 90 dakika değerleri toplam dakika pozitifte hesaplanır. Bilinmeyen maç tarihleri, sıra dışı veya eksik kayıtlar raporda görünür; liste, yayın veya gerçek sezon kapsaması garantisi değildir. Konsolda minimum 270 dakika ve tam gol/dakika kayıtları olan en fazla 15 oyuncu gösterilir. Oyuncu seçimi ve football.json üretimi henüz bu komuta bağlı değildir. Test: `node --test test/football-sezon.test.js`.
