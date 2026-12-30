@@ -26,3 +26,23 @@ test("season cache, refresh and saved report",async()=>{
  const r=await fetchSeason(o);assert.equal(r.players[0].values.goals,2);assert.equal(calls,1);await fetchSeason(o);assert.equal(calls,1);await fetchSeason({...o,force:true});assert.equal(calls,2);assert.ok(fs.existsSync(path.join(dir,"season.json")));
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test("only individually verified empty bench row excluded; unverified remains unknown",()=>{
+ const blank={player:{id:"p_1cjL14",name:"Player A"},team_id:"t_0tnX1I",stats:[]};
+ const extra={matchId:"m_abc124",data:[blank]};
+ const proof={matchId:"m_abc124",playerId:"p_1cjL14",teamId:"t_0tnX1I",status:"unused_substitute",sources:["https://example.com"]};
+ const before=aggregate([...records,extra]);assert.equal(before.players[0].values.goals,null);
+ const after=aggregate([...records,extra],{verifiedNonAppearances:[proof]});
+ assert.equal(after.players[0].values.goals,2);assert.equal(after.players[0].appearances,2);assert.equal(after.players[0].unknownMinutes,0);assert.deepEqual(after.corrections,[proof]);
+ const actual=aggregate([...records,{matchId:"m_abc124",data:[row(15,1,1,1)]}],{verifiedNonAppearances:[proof]});assert.equal(actual.players[0].values.goals,3);assert.equal(actual.corrections.length,0);
+});
+test("offline recalculation uses old complete cache, preserves original retrieval date, fails closed if missing",async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"football-season-offline-"));
+ const now=Date.parse("2026-12-30"),api={matches:async()=>({matches:[{id:"m_1NrXcr",status:"finished",date:"2026-10-01"}]}),players:async()=>records[0].data};
+ try{
+ const o={api,league:"l_0bfbkO",season:"2026/2027",dir,pause:async()=>{},now};
+ const original=await fetchSeason(o);
+ const next=await fetchSeason({...o,api:null,cacheOnly:true,now:now+48*3600*1000});
+ assert.equal(next.retrievedAt,original.retrievedAt);assert.equal(next.players[0].values.goals,2);
+ fs.unlinkSync(path.join(dir,"m_1NrXcr.json"));await assert.rejects(fetchSeason({...o,api:null,cacheOnly:true}),/önbelleği/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
