@@ -93,3 +93,16 @@ node football-sezon.js l_0bfbkO 2026/2027
 Lig kimliği, önceki bağlantı testindeki Champions League kimliğidir; farklı lig için `node football-veri.js ligler`. Tamamlanmış maçlar listesi bir kez, her maçın oyuncu istatistiği bir kez çekilir. Aynı sezonun 24 saatten yeni yerel maç önbelleği tekrar kullanılır. `--yenile` açıkça tüm maçları yeniden çeker. API hatasında durur; tamamlanan maç önbellekleri korunur. Anahtar yalnız yerel .env'de tutulur; sızıntıda yenile.
 
 Çıktı `uretim/football-data/season-l_0bfbkO-2026-2027/season.json`. İstatistikler oyuncu ID'si ve iç alan anahtarına göre toplanır. Eksik/null veya çelişkili ölçü sıfır sayılmaz; toplam yalnız ilgili ölçünün mevcut oyuncu kayıtlarının tamamında bulunması halinde hesaplanır. Pas yüzdesi başarılı pasların toplamı / denenen pasların toplamıdır, maç yüzdelerinin basit ortalaması değildir. 90 dakika değerleri toplam dakika pozitifte hesaplanır. Bilinmeyen maç tarihleri, sıra dışı veya eksik kayıtlar raporda görünür; liste, yayın veya gerçek sezon kapsaması garantisi değildir. Konsolda minimum 270 dakika ve tam gol/dakika kayıtları olan en fazla 15 oyuncu gösterilir. Oyuncu seçimi ve football.json üretimi henüz bu komuta bağlı değildir. Test: `node --test test/football-sezon.test.js`.
+
+
+## Sezon raporundan yatay video projesi ve Commons adayları
+
+```powershell
+node football-proje.js l_0bfbkO 2026/2027 p_217YMB mbappe-ucl-2026
+node football-medya.js mbappe-ucl-2026
+explorer .\uretim\mbappe-ucl-2026\medya-adaylari.html
+```
+
+Ana oyuncu ID'si, 270 dakika ve eksiksiz gol/dakika koşuluyla seçilir. Varsayılan 12 rakip (gol sıralaması, eşitlikte isim) ve tüm 13 oyuncuda eksiksiz 7 ortak kategori. Ekranda görünen hassasiyete göre yuvarlanır ve skor hesaplanır. 12×48 sn + 24 sn = 600 sn. Kategoriler yetersizse iş oluşturulmaz; `--kategori 6` daha kısa video üretir, `--rakip-sayisi 12 --rakip p_...,p_...` ile benzersiz rakipler seçilebilir. Bozuk/eksik maç kapsamı uyarılarında durur. Veri sağlayıcı kaynağı ve çekim tarihi projeye yazılır; yayın öncesi bağımsız kaynakla kontrol et. Pozisyon doğrulanmadığı için başlık "scorers". Mevcut iş üzerine yazılmaz.
+
+Commons araması kişi başına en çok beş sonuç, açık lisans metadata filtresi ve manuel kaynak sayfası bağlantısı oluşturur; hiçbir fotoğrafı indirmez veya onaylamaz. HTTP 429'da durur; tamamlanmış adaylar saklanır. `medya-adaylari.html` içinden doğru kişinin fotoğrafını, telif/kişilik haklarını ve düzenleme koşullarını kontrol et. Gerçek uzantısına uygun `players/<oyuncu>/portrait.jpg` (JPEG/PNG/WebP) olarak kaydet, atıfları `ATIF.txt` içinde sakla. İsteğe bağlı alternatif kazanan fotoğrafları ve izinli müzik eklenebilir. Her portre hazır olunca `node football-yap.js mbappe-ucl-2026 --preview`. Test: `node --test test/football-proje.test.js test/football-medya.test.js`.
