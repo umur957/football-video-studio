@@ -1,0 +1,29 @@
+"use strict";
+const {test}=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {pilot,plan,init,photos}=require("../lib/football");
+test("pilot 30 saniye ve her kategoride ayrı kazanan",()=>{
+  const scenes=plan(pilot);
+  assert.equal(scenes.reduce((s,x)=>s+x.duration,0),30);
+  assert.deepEqual(scenes.filter(x=>x.kind==="winner").map(x=>x.winner),["mbappe","messi","mbappe"]);
+});
+test("düşük değer ve beraberlik",()=>{
+  const p=structuredClone(pilot);
+  p.rounds[0].metrics=[{title:"Errors",left:1,right:2,better:"lower"},{title:"Draw",left:1,right:1,better:"higher"}];
+  assert.deepEqual(plan(p).filter(x=>x.kind==="winner").map(x=>x.winner),["messi",null]);
+});
+test("12 karşılaşma ve 7 kategori 10 dakikaya sığar",()=>{
+  const p=structuredClone(pilot);p.openingSeconds=10;p.closingSeconds=14;
+  p.rounds=Array.from({length:12},()=>({...p.rounds[0],metrics:Array.from({length:7},()=>p.rounds[0].metrics[0])}));
+  assert.equal(plan(p).reduce((s,x)=>s+x.duration,0),600);
+});
+test("init mevcut işi ezmez, eksik görseli reddeder",()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-test-"));
+  try {const f=init(root);fs.writeFileSync(f,"original");init(root);assert.equal(fs.readFileSync(f,"utf8"),"original");assert.throws(()=>photos(root,["messi"]),/Fotoğraf eksik/);}
+  finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+test("geçersiz oyuncu ve ölçü reddedilir",()=>{
+  const p=structuredClone(pilot);p.rounds[0].left="../escape";assert.throws(()=>plan(p),/Geçersiz/);
+  p.rounds[0].left="messi";p.rounds[0].metrics[0].left=NaN;assert.throws(()=>plan(p),/Geçersiz/);
+});
