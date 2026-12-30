@@ -369,3 +369,5 @@ Mevcut Vidarc panelinden bağımsız, manuel görselli yatay futbol karşılaşt
 ### Terminalden VS karşılaştırması (Football Studio dalı)
 
 `node vs-olustur.js Messi Mbappe` ile panel formu yerine terminalden ölçüleri gir; `node vs-yap.js <is>` ile üret. Yerel izinli JPEG seçenekleri ve toplu giriş için [Football Studio](docs/FOOTBALL-STUDIO.md) kılavuzu.
+
+Dikey VS işini daha gelişmiş yatay Football Studio kurgusuna geçirmek için `node football-donustur.js <vs-işi> <yeni-iş>` ve `node football-yap.js <yeni-iş> --preview` kullan.
