@@ -362,3 +362,5 @@ MIT, bkz. [LICENSE](LICENSE). İstediğin gibi kullan. Üçüncü taraf kaynak: 
 ## Football Studio (deneysel)
 
 Mevcut Vidarc panelinden bağımsız, manuel görselli yatay futbol karşılaştırmaları. `node football-yap.js --init` pilot verisini ve `uretim/football-assets/players/messi/`, `mbappe/` klasörlerini hazırlar. Her klasöre izinli `portrait.jpg` ve isteğe bağlı `winner.jpg` (PNG/WebP de olur) koy. `node football-yap.js football-pilot --preview` 720p, `node football-yap.js football-pilot` 1080p MP4 üretir. Var olan çıktıyı değiştirmek için `--yeniden`. `uretim/football-pilot/football.json` içindeki `rounds` birden çok karşılaştırmayı destekler. İşe `music.wav` veya `music.mp3` koyarsan yerel müzik eklenir; görsel lisansı ve istatistik doğrulaması kullanıcıya aittir. Fotoğraflar `uretim/` altında olduğundan Git'e girmez. Ayrıntı: `docs/FOOTBALL-STUDIO.md`.
+
+- Football Studio V2: animasyonlu istatistik kartları, hızlı renkli kaydırma geçişi, canlı kategori skoru, alternatif kazanan görselleri ve müzik ses seviyesi normalizasyonu. Ayrıntılar: `docs/FOOTBALL-STUDIO.md`.
