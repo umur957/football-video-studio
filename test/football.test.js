@@ -27,3 +27,13 @@ test("geçersiz oyuncu ve ölçü reddedilir",()=>{
   const p=structuredClone(pilot);p.rounds[0].left="../escape";assert.throws(()=>plan(p),/Geçersiz/);
   p.rounds[0].left="messi";p.rounds[0].metrics[0].left=NaN;assert.throws(()=>plan(p),/Geçersiz/);
 });
+test("işe özel müzik ortak müziğe öncelik verir",()=>{
+  const {musicFile}=require("../lib/football");
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-music-"));
+  try {init(root);assert.equal(musicFile(root,"football-pilot"),null);
+    const common=path.join(root,"uretim","football-assets","music.mp3"); fs.writeFileSync(common,"test");
+    assert.equal(musicFile(root,"football-pilot"),common);
+    const local=path.join(root,"uretim","football-pilot","music.wav"); fs.writeFileSync(local,"test");
+    assert.equal(musicFile(root,"football-pilot"),local);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
