@@ -481,3 +481,5 @@ Paralel çalışan grupların birbirine bıraktığı boşluklar kapatıldı; ay
 
 - Manuel futbolcu fotoğraf kütüphanesi, yatay 720p/1080p, kategori karşılaştırması → ayrı kazanan sahnesi ve yumuşak geçişler; çoklu karşılaşma JSON planı.
 - İlk sürüm komut satırında; mevcut panel/VS korunur. Ses ve GPU kodlama henüz eklenmedi.
+
+- Kazanan görseli tam sığdırma, bulanık arka plan ve ayrı alt bilgi alanı. Yerel müzik dosyasından AAC ses kanalı, döngü ve fade desteği.
