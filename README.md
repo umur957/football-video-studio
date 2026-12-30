@@ -357,3 +357,8 @@ Vidarc **"olduğu gibi"** sunulur (MIT lisansı, garanti yoktur). Ürettiğin i�
 ## Lisans
 
 MIT, bkz. [LICENSE](LICENSE). İstediğin gibi kullan. Üçüncü taraf kaynak: `ai-infapp/` içindeki 1.264 hazır sahne kaydı, MIT lisanslı [ai-image-prompts-skill](https://github.com/YouMind-OpenLab/ai-image-prompts-skill) (YouMind-OpenLab) projesinden türetilmiştir; lisans metni ve değişiklik notu `ai-infapp/THIRD_PARTY_LICENSES.md` içindedir.
+
+
+## Football Studio (deneysel)
+
+Mevcut Vidarc panelinden bağımsız, manuel görselli yatay futbol karşılaştırmaları. `node football-yap.js --init` pilot verisini ve `uretim/football-assets/players/messi/`, `mbappe/` klasörlerini hazırlar. Her klasöre izinli `portrait.jpg` ve isteğe bağlı `winner.jpg` (PNG/WebP de olur) koy. `node football-yap.js football-pilot --preview` 720p, `node football-yap.js football-pilot` 1080p MP4 üretir. Var olan çıktıyı değiştirmek için `--yeniden`. `uretim/football-pilot/football.json` içindeki `rounds` birden çok karşılaştırmayı destekler. İlk sürüm sessizdir; görsel lisansı ve istatistik doğrulaması kullanıcıya aittir. Fotoğraflar `uretim/` altında olduğundan Git'e girmez. Ayrıntı: `docs/FOOTBALL-STUDIO.md`.
