@@ -3,6 +3,7 @@ const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),
 const {spawn,spawnSync}=require("node:child_process"),{pipeline}=require("node:stream/promises"),{Transform}=require("node:stream");
 const {plan,musicFile}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia}=require("./lib/football-proje");
 const library=require("./lib/football-library");
+const {reviewedPhotos}=require("./lib/football-photo-catalog");
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/, playerId=/^p_[A-Za-z0-9]{6}$/, leagueId=/^l_[A-Za-z0-9]{6}$/, seasonRe=/^\d{4}(?:\/\d{4})?$/;
 const mediaRe=/^(?:portrait\.(?:jpg|jpeg|png|webp)|winner(?:-(?:[1-9]|1[0-2]))?\.(?:jpg|jpeg|png|webp|mp4|mov|webm|mkv))$/i;
 const imageRe=/\.(?:jpg|jpeg|png|webp)$/i;
@@ -30,7 +31,9 @@ function projectInfo(root,job){
   let files=[];try{const d=playerDir(root,job,folder);files=fs.readdirSync(d).filter(f=>mediaRe.test(f)&&regular(path.join(d,f)));}catch(e){if(e.status!==404)throw e;}
   const p=people.find(x=>x.folder===folder);
   const candidateRows=candidates.find(x=>x.folder===folder&&x.name===name);
-  const options=Array.isArray(candidateRows?.candidates)?candidateRows.candidates.filter(x=>validPage(x.page)).slice(0,10).map(x=>({title:x.title,page:x.page,license:x.license,artist:x.artist})):[];
+  const found=Array.isArray(candidateRows?.candidates)?candidateRows.candidates.filter(x=>validPage(x.page)).slice(0,10).map(x=>({title:x.title,page:x.page,license:x.license,artist:x.artist})):[]; 
+  const reviewed=reviewedPhotos(p?.id);
+  const options=[...reviewed,...found.filter(x=>!reviewed.some(y=>{try{return decodeURIComponent(y.page)===decodeURIComponent(x.page);}catch{return y.page===x.page;}}))];
   const saved=playerId.test(p?.id||"")?library.listAssets(root,p.id):[];
   return {folder,name,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,portrait:files.find(f=>/^portrait\./i.test(f))||null,clips:files.filter(f=>!imageRe.test(f)).length};
  });
