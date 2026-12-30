@@ -51,3 +51,24 @@ node football-veri.js ornek
 Örnek, Champions League 2026/2027 tamamlanmış maçlarından birini ve oyuncu istatistiklerini getirir. Ham sonuçlar ve çekim zamanı `uretim/football-data/` içinde kalır. Henüz agregasyon ve videoya bağlama yok; gerçek yanıt şeması bir maç üzerinden doğrulanmalıdır. Eksik istatistik sıfır değildir. Bir sonraki aşamada aynı dönem, dakika eşiği, maç kapsamı ve kaynak doğrulanarak karşılaştırmalar oluşturulacak. PitchAPI: https://pitchapi.dev/docs ve https://pitchapi.dev/terms. API erişimi üçüncü taraf verileri, oyuncu fotoğrafları ve yayın görüntülerinin kullanım lisansını otomatik vermez.
 
 Medya için öncelik Wikimedia Commons (https://commons.wikimedia.org/wiki/Commons:Reuse); her dosyanın kimlik, kaynak, hak sahibi ve lisansını kontrol et. CC BY veya CC0/kamu malı tercih edilir; CC BY-SA için uyarlama koşullarını ayrıca değerlendir. Açık lisanslı dosya bile kişilik/marka hakları açısından kontrol gerektirebilir. Gerçek maç yayınlarını izinsiz indirme; yalnız izinli klipler veya animasyonlu fotoğraflar. Otomatik medya araması/indirmesi henüz yok.
+
+
+## Paneldeki VS aracını terminalden kullanma
+
+```powershell
+node vs-olustur.js "Lionel Messi" "Kylian Mbappe" --is messi-mbappe-yeni
+```
+
+Dönem ve kaynak ardından 1–8 ölçü gir: `AD|ÜST SAYI|ALT SAYI|higher/lower|NOT`. Son iki alan isteğe bağlı. Boş satır ile bitir. Eksik değerleri uydurma; 0 ancak gerçekten sıfırsa yaz. Ekran metinleri otomatik oluşturulur, kazanan sayı/yön üzerinden hesaplanır; beraberliklere puan verilmez.
+
+Tek satır örneği (değerleri yayımlamadan önce doğrula):
+
+```powershell
+node vs-olustur.js Messi Mbappe --is messi-mbappe-yeni --donem "WORLD CUP 2022" --olcu "GOALS|7|8" --olcu "ASSISTS|3|2"
+explorer .\uretim\messi-mbappe-yeni\Images
+node vs-yap.js messi-mbappe-yeni
+```
+
+Render öncesi izinli JPEG fotoğraflarını `Images/ust.jpg` ve `Images/alt.jpg` olarak yerleştir; fotoğraf kaynak ve lisanslarını `ATIF.txt` içinde sakla. `--ust-foto "C:\...\messi.jpg" --alt-foto "C:\...\mbappe.jpg" --uret` ile yerel JPEG'leri kopyalayıp tek komutla da render edebilirsin. `--gorsel-ara` isteğe bağlı mevcut arama motorunu çalıştırır; otomatik render etmez, görsel/lisans onayı gerekir. Mevcut işler korunur; aynı isimle yeniden oluşturma reddedilir. Paneli yenileyince VS işi Videos listesinde görünür. Bu komut mevcut dikey VS motorunu kullanır; yeni yatay Football Studio motoru ve PitchAPI'den otomatik sezon istatistiği ayrı aşamadır.
+
+Test: `node --test test/vs-olustur.test.js`.
