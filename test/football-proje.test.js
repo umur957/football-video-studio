@@ -1,0 +1,18 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
+const {makeProject,saveProject}=require("../lib/football-proje");
+const report={source:"PitchAPI",league:"l_0bfbkO",season:"2026/2027",retrievedAt:"2026-12-30T00:00:00Z",matchesFetched:108,matchesListed:108,matchIssues:[],playerIssues:[],
+ players:Array.from({length:14},(_,i)=>({id:"p_"+String(i).padStart(6,"0"),name:"Player "+i,values:{goals:15-i,assists:i,minutes_played:300,goals_per90:1.001,chances_created:2,touches_opp_box:5,pass_accuracy:80.99,duel_won:3}}))};
+test("12 opponents, 7 common metrics, 10 minutes, preserve provenance",()=>{
+ const r=makeProject(report,{main:"p_000000"});assert.equal(r.seconds,600);assert.equal(r.people.length,13);assert.equal(r.project.rounds.length,12);assert.equal(r.project.source.matches,108);
+ assert.equal(r.project.rounds[0].metrics[2].left,1);assert.equal(r.project.rounds[0].metrics[5].leftText,"81.0%");
+});
+test("missing is not zero, partial matches rejected",()=>{
+ const copy=structuredClone(report);copy.players[1].values.chances_created=null;assert.throws(()=>makeProject(copy,{main:"p_000000"}),/ortak kategori/);
+ assert.equal(makeProject(copy,{main:"p_000000",metricCount:6}).project.rounds[0].metrics.length,6);
+ copy.matchIssues=[{reason:"unknown_date"}];assert.throws(()=>makeProject(copy,{main:"p_000000"}),/kapsam/);
+});
+test("manual rivals, directories, no overwrite",()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-project-"));
+ try{const r=makeProject(report,{main:"p_000000",count:1,opponents:["p_000013"]});const dest=saveProject(root,"demo",r);assert.equal(r.people[1].id,"p_000013");assert.ok(fs.existsSync(path.join(dest,"players",r.people[1].folder)));assert.throws(()=>saveProject(root,"demo",r),/zaten var/);}finally{fs.rmSync(root,{recursive:true,force:true});}
+});
