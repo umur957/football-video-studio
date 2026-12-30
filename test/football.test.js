@@ -50,3 +50,13 @@ test("winner dosyası ve numaralı alternatifler sırayla alınır",()=>{
     assert.deepEqual(photos(root,["messi"]).messi.winners.map(x=>path.basename(x)),["winner.jpg","winner-1.png","winner-3.webp"]);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+test("her sahnede Windows uyumlu H.264 8 bit 4:2:0 profil zorlanır",()=>{
+  const {videoCodecArgs}=require("../lib/football");
+  for(const preview of [true,false]) {
+    const args=videoCodecArgs(preview);
+    assert.equal(args[args.indexOf("-c:v")+1],"libx264");
+    assert.equal(args[args.indexOf("-pix_fmt")+1],"yuv420p");
+    assert.equal(args[args.indexOf("-profile:v")+1],"high");
+    assert.equal(args[args.indexOf("-level:v")+1],"4.1");
+  }
+});
