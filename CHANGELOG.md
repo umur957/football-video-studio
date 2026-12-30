@@ -475,3 +475,9 @@ Paralel çalışan grupların birbirine bıraktığı boşluklar kapatıldı; ay
 
 ## [1.0.0]
 İlk sürüm: panel, senaryo/görsel/ses/video zinciri, VS Shorts, trend/viral analizi, video indirici.
+
+
+## Football Studio — deneysel dal
+
+- Manuel futbolcu fotoğraf kütüphanesi, yatay 720p/1080p, kategori karşılaştırması → ayrı kazanan sahnesi ve yumuşak geçişler; çoklu karşılaşma JSON planı.
+- İlk sürüm komut satırında; mevcut panel/VS korunur. Ses ve GPU kodlama henüz eklenmedi.
