@@ -30,3 +30,16 @@ test("auto switches once to independent Openverse index, never repeats failed Co
  const rows=JSON.parse(fs.readFileSync(path.join(dir,"medya-adaylari.json")));assert.ok(rows.every(r=>r.completed&&r.candidates.length===1));assert.match(fs.readFileSync(path.join(dir,"medya-adaylari.html"),"utf8"),/Openverse/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+test("targeted query preserves other players and invalidates ambiguous Suarez cache",async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"football-media-target-"));
+ const p={players:{one:"Player",suarez:"LUIS SUÁREZ"},source:{players:[{folder:"suarez",id:"p_1BdwT6"}]}};
+ const fetchFn=async u=>({ok:true,json:async()=>({query:{pages:[page]}})});
+ try{
+  await prepare(dir,{players:p.players},{fetchFn,pause:async()=>{}});
+  const before=JSON.parse(fs.readFileSync(path.join(dir,"medya-adaylari.json")));
+  const calls=[];
+  await prepare(dir,p,{player:"suarez",query:"Luis Javier Suárez",refresh:true,fetchFn:async u=>{calls.push(u.searchParams.get("gsrsearch"));return fetchFn(u);},pause:async()=>{}});
+  const after=JSON.parse(fs.readFileSync(path.join(dir,"medya-adaylari.json")));
+  assert.deepEqual(after[0],before[0]);assert.equal(after[1].query,"Luis Javier Suárez");assert.deepEqual(calls,["Luis Javier Suárez filetype:bitmap"]);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
