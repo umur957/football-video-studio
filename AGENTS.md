@@ -320,3 +320,5 @@ vidIQ'yu depodaki betikler de kullanır (`VIDIQ_KEY`, senaryo/başlık/trend/per
 ## Football Studio (deneysel yerel modül)
 
 Manuel lisanslı futbolcu görselleriyle yatay VS videosu için `node football-yap.js --init`, ardından `node football-yap.js football-pilot --preview`. Kullanıcı önce `uretim/football-assets/players/` altına doğru fotoğrafları koyar. Mevcut VS hattı bundan bağımsız. `docs/FOOTBALL-STUDIO.md` kullanım ve veri biçimini açıklar. Test: `node --test test/football.test.js`.
+
+Paneldeki dikey VS aracını terminalden kurmak için `node vs-olustur.js Messi Mbappe`; ölçüleri `--olcu "GOALS|7|8"` ile de ver. Varsayılan manuel izinli JPEG; `--gorsel-ara` yalnız arar, render etmez. `node vs-yap.js <is>` ile üret. Ayrıntı: `docs/FOOTBALL-STUDIO.md`. Test: `node --test test/vs-olustur.test.js`.
