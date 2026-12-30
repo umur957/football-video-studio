@@ -483,3 +483,5 @@ Paralel çalışan grupların birbirine bıraktığı boşluklar kapatıldı; ay
 - İlk sürüm komut satırında; mevcut panel/VS korunur. Ses ve GPU kodlama henüz eklenmedi.
 
 - Kazanan görseli tam sığdırma, bulanık arka plan ve ayrı alt bilgi alanı. Yerel müzik dosyasından AAC ses kanalı, döngü ve fade desteği.
+
+- Football Studio V2: animasyonlu istatistik kartları, hızlı renkli kaydırma geçişi, canlı kategori skoru, alternatif kazanan görselleri ve müzik ses seviyesi normalizasyonu. Ayrıntılar: `docs/FOOTBALL-STUDIO.md`.
