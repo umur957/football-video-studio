@@ -34,5 +34,12 @@ test("loopback panel API, authenticated upload, attribution, no overwrite, path 
   const media="/media?"+new URLSearchParams({job:"example",player:p.players[0].folder,file:"portrait.jpg"});assert.equal((await get(media)).status,403);
   const m=await get(media,{Cookie:"FootballStudioSession="+token,Range:"bytes=0-5"});assert.equal(m.status,206);assert.equal((await m.arrayBuffer()).byteLength,6);
   const after=await (await get("/api/project?job=example")).json();assert.equal(after.players[0].portrait,"portrait.jpg");
+  assert.equal((await post({action:"library-add",job:"example",player:p.players[0].folder,file:"portrait.jpg",confirmed:false,credit:"Fixture",license:"Own work",source:"Test fixture"})).status,400);
+  const added=await post({action:"library-add",job:"example",player:p.players[0].folder,file:"portrait.jpg",confirmed:true,credit:"Fixture",license:"Own work",source:"Test fixture"});assert.equal(added.status,200);assert.equal((await added.json()).saved,true);
+  const libState=await (await get("/api/project?job=new")).json();assert.equal(libState.players[0].library.length,1);assert.equal(libState.players[1].library.length,0);
+  const reused=await post({action:"library-reuse",job:"new"});assert.equal(reused.status,200);assert.equal((await reused.json()).copied,1);
+  assert.equal((await (await post({action:"library-reuse",job:"new"})).json()).copied,0);
+  const newer=await post({action:"create",job:"newer",league:data.league,season:data.season,main:"p_000001",count:1,metrics:2,library:true});
+  assert.equal(newer.status,200);assert.equal((await newer.json()).players[0].portrait,"portrait.jpg");
  }finally{server.closeAllConnections();await close();fs.rmSync(root,{recursive:true,force:true});}
 });
