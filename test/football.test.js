@@ -37,3 +37,16 @@ test("işe özel müzik ortak müziğe öncelik verir",()=>{
     assert.equal(musicFile(root,"football-pilot"),local);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
 });
+test("skor karşılaştırmadan önce ve kazanan sahnesinde sonra gösterilir",()=>{
+  const scenes=plan(pilot);
+  assert.deepEqual(scenes.filter(s=>s.kind==="compare").map(s=>[s.leftScore,s.rightScore]),[[0,0],[0,1],[1,1]]);
+  assert.deepEqual(scenes.filter(s=>s.kind==="winner").map(s=>[s.leftScore,s.rightScore,s.winnerIndex]),[[0,1,0],[1,1,0],[1,2,1]]);
+});
+test("winner dosyası ve numaralı alternatifler sırayla alınır",()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-winners-"));
+  try {init(root);const p=path.join(root,"uretim","football-assets","players","messi");
+    fs.writeFileSync(path.join(p,"portrait.jpg"),"test");
+    for(const name of ["winner.jpg","winner-1.png","winner-3.webp"])fs.writeFileSync(path.join(p,name),"test");
+    assert.deepEqual(photos(root,["messi"]).messi.winners.map(x=>path.basename(x)),["winner.jpg","winner-1.png","winner-3.webp"]);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
