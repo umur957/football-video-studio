@@ -72,3 +72,13 @@ node vs-yap.js messi-mbappe-yeni
 Render öncesi izinli JPEG fotoğraflarını `Images/ust.jpg` ve `Images/alt.jpg` olarak yerleştir; fotoğraf kaynak ve lisanslarını `ATIF.txt` içinde sakla. `--ust-foto "C:\...\messi.jpg" --alt-foto "C:\...\mbappe.jpg" --uret` ile yerel JPEG'leri kopyalayıp tek komutla da render edebilirsin. `--gorsel-ara` isteğe bağlı mevcut arama motorunu çalıştırır; otomatik render etmez, görsel/lisans onayı gerekir. Mevcut işler korunur; aynı isimle yeniden oluşturma reddedilir. Paneli yenileyince VS işi Videos listesinde görünür. Bu komut mevcut dikey VS motorunu kullanır; yeni yatay Football Studio motoru ve PitchAPI'den otomatik sezon istatistiği ayrı aşamadır.
 
 Test: `node --test test/vs-olustur.test.js`.
+
+
+## Eski dikey VS işini yatay Football Studio'ya geçir
+
+```powershell
+node football-donustur.js messi-mbappe-yeni messi-mbappe-yatay
+node football-yap.js messi-mbappe-yatay --preview
+```
+
+Manuel onaylı kaynak `Images/ust.jpg` ve `Images/alt.jpg` dosyaları yeni işin `players/ust/portrait.jpg` ve `players/alt/portrait.jpg` dosyalarına kopyalanır; ortak fotoğraf kütüphanesi ve eski iş korunur. Tanımdaki sayılar, görünen metinler ve ölçü kazananından türetilen yön aktarılır; yeni motor kategori skorunu hesaplar, beraberlikleri dürüst gösterir. Kaynak alanı ve mevcut atıf dosyaları taşınır; eksik atıfları kullanıcı tamamlar. Alternatif kazanan fotoğraflarını yeni işin oyuncu klasörlerine ekleyebilirsin. İzinli yerel müzik için dönüştürme komutuna `--muzik ".\uretim\football-pilot\music.mp3"` ekle (dosya mevcutsa). Müzik yoksa çıktı sessizdir; mevcut ortak müzik varsa aynı öncelik kuralları geçerlidir. Var olan hedef iş ezilmez. Test: `node --test test/football-donustur.test.js`.
