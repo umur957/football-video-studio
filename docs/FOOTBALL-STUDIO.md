@@ -32,3 +32,22 @@ Kullanım izni olan `music.wav` veya `music.mp3` dosyasını `uretim/football-pi
 ## V2: alternatif kazanan görselleri
 
 `winner.jpg` yanında `winner-1.jpg`, `winner-2.png` gibi en fazla 12 numaralı görsel ekle. Her kazanmada sıradaki görsel kullanılır, tükenince başa döner. Dosya yoksa önceki davranış korunur. Müzik ses seviyesi -16 LUFS hedefiyle dengelenir, çıktı boyunca ses ve görüntü aynı süreye kesilir. Geçişler sabit süreli; otomatik beat tespiti henüz yok.
+
+
+## PitchAPI veri bağlantısı (deneme)
+
+Yerel `.env` dosyasına `PITCHAPI_API_KEY=...` ekle; anahtarı paylaşma, commit etme. Mevcut .env içeriğini koru. `.env` ve `uretim/` gitignore kapsamındadır.
+
+```powershell
+node --test test/football-veri.test.js
+node football-veri.js kontrol
+node football-veri.js ligler
+node football-veri.js ornek
+# Alternatif: node football-veri.js ornek l_XXXXXX 2026/2027 (gerçek ID kullan)
+# node football-veri.js maclar <ligID> 2026/2027
+# node football-veri.js oyuncular <macID>
+```
+
+Örnek, Champions League 2026/2027 tamamlanmış maçlarından birini ve oyuncu istatistiklerini getirir. Ham sonuçlar ve çekim zamanı `uretim/football-data/` içinde kalır. Henüz agregasyon ve videoya bağlama yok; gerçek yanıt şeması bir maç üzerinden doğrulanmalıdır. Eksik istatistik sıfır değildir. Bir sonraki aşamada aynı dönem, dakika eşiği, maç kapsamı ve kaynak doğrulanarak karşılaştırmalar oluşturulacak. PitchAPI: https://pitchapi.dev/docs ve https://pitchapi.dev/terms. API erişimi üçüncü taraf verileri, oyuncu fotoğrafları ve yayın görüntülerinin kullanım lisansını otomatik vermez.
+
+Medya için öncelik Wikimedia Commons (https://commons.wikimedia.org/wiki/Commons:Reuse); her dosyanın kimlik, kaynak, hak sahibi ve lisansını kontrol et. CC BY veya CC0/kamu malı tercih edilir; CC BY-SA için uyarlama koşullarını ayrıca değerlendir. Açık lisanslı dosya bile kişilik/marka hakları açısından kontrol gerektirebilir. Gerçek maç yayınlarını izinsiz indirme; yalnız izinli klipler veya animasyonlu fotoğraflar. Otomatik medya araması/indirmesi henüz yok.
