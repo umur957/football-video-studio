@@ -43,7 +43,7 @@ function vsDogrula(V) {
     for (const k of ["ustDeger", "altDeger"]) if (typeof o[k] !== "number" || !Number.isFinite(o[k])) h.push("olculer[" + i + "]." + k + " sayı olmalı");
     for (const k of ["ustMetin", "altMetin"]) if (typeof o[k] !== "string") h.push("olculer[" + i + "]." + k + " metin olmalı");
   });
-  if (V.kazanan !== "ust" && V.kazanan !== "alt") h.push("kazanan 'ust' ya da 'alt' olmalı");
+  if (!["ust", "alt", "berabere"].includes(V.kazanan)) h.push("kazanan 'ust', 'alt' ya da 'berabere' olmalı");
   if (h.length) throw new ortak.OrtakHata("vs_gecersiz", "vs.json geçersiz: " + h.slice(0, 4).join("; "), { cikis: ortak.CIKIS.GIRDI,
     cozum: "uretim/<iş>/vs.json dosyasını düzelt (panelde VS formu ya da node vs-kur.js ile yeniden üret).", detay: h });
 }
@@ -97,7 +97,7 @@ function kurucular(tmp) {
         `drawbox=x=${BX}:y=${UST_BAR_Y}:w=${buyu(uW)}:h=${BARH}:color=0x${V.ust.renk}@0.94:t=fill`,
         kaz("ust", UST_BAR_Y + BARH + 14),
         // orta plaket
-        plaket(o.ad, o.not),
+        plaket(o.ad, o.kazanan === "berabere" ? ["DRAW", o.not].filter(Boolean).join(" · ") : o.not),
         // alt taraf
         `drawbox=x=${BX}:y=${ALT_BAR_Y}:w=${BARW}:h=${BARH}:color=black@0.58:t=fill`,
         `drawbox=x=${BX}:y=${ALT_BAR_Y}:w=${buyu(aW)}:h=${BARH}:color=0x${V.alt.renk}@0.94:t=fill`,
@@ -108,6 +108,7 @@ function kurucular(tmp) {
     };
 
     const kazananKatman = () => {
+      if (V.kazanan === "berabere") return [isimler(), plaket("DRAW", V.sonuc || "", 68, 38)].join(",");
       const kazanan = V.kazanan === "ust" ? V.ust : V.alt;
       const karart = V.kazanan === "ust"
         ? `drawbox=x=0:y=${ORTA}:w=${W}:h=${ORTA}:color=black@0.62:t=fill`
