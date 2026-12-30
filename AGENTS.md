@@ -315,3 +315,8 @@ vidIQ'yu depodaki betikler de kullanır (`VIDIQ_KEY`, senaryo/başlık/trend/per
 - Kodu değiştirirsen ilgili testi çalıştır: `npm run test:panel` · `npm run test:indirici` · `npm run test:aiinfapp`
   (tümü: `npm test`, 860+ test, birkaç dakika). Testler ağ çağrılarını sahteler, gerçek anahtara ya da ücretli servise dokunmaz.
 - Harita: `*.js` kök betikleri = YouTube hattı · `lib/` ortak kod · `panel.js` + `panel-public/` panel · `video-indirici/` · `ai-infapp/` · `test/` · `uretim/` (çıktılar).
+
+
+## Football Studio (deneysel yerel modül)
+
+Manuel lisanslı futbolcu görselleriyle yatay VS videosu için `node football-yap.js --init`, ardından `node football-yap.js football-pilot --preview`. Kullanıcı önce `uretim/football-assets/players/` altına doğru fotoğrafları koyar. Mevcut VS hattı bundan bağımsız. `docs/FOOTBALL-STUDIO.md` kullanım ve veri biçimini açıklar. Test: `node --test test/football.test.js`.
