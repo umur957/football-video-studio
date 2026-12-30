@@ -16,3 +16,20 @@ test("manual rivals, directories, no overwrite",()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-project-"));
  try{const r=makeProject(report,{main:"p_000000",count:1,opponents:["p_000013"]});const dest=saveProject(root,"demo",r);assert.equal(r.people[1].id,"p_000013");assert.ok(fs.existsSync(path.join(dest,"players",r.people[1].folder)));assert.throws(()=>saveProject(root,"demo",r),/zaten var/);}finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+test("carry local media by player ID despite folder order changes, do not copy search candidates or overwrite",()=>{
+ const {copyProjectMedia}=require("../lib/football-proje");
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-media-copy-"));
+ try{
+  const a=makeProject(report,{main:"p_000000",count:2,opponents:["p_000001","p_000002"]});
+  const b=makeProject(report,{main:"p_000000",count:2,opponents:["p_000002","p_000001"]});
+  const src=saveProject(root,"old",a),dst=saveProject(root,"new",b);
+  fs.writeFileSync(path.join(src,"players",a.people[1].folder,"portrait.jpg"),"correct player");
+  fs.writeFileSync(path.join(src,"players",a.people[1].folder,"winner.mp4"),"clip");
+  fs.writeFileSync(path.join(src,"medya-adaylari.json"),"unapproved");
+  const target=path.join(dst,"players",b.people[2].folder);
+  assert.equal(copyProjectMedia(root,"old","new"),2);
+  assert.equal(fs.readFileSync(path.join(target,"portrait.jpg"),"utf8"),"correct player");
+  assert.equal(copyProjectMedia(root,"old","new"),0);
+  assert.ok(!fs.existsSync(path.join(dst,"medya-adaylari.json")));
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
