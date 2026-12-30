@@ -15,7 +15,7 @@ node football-yap.js football-pilot --preview
 explorer .\uretim\football-pilot\Videos
 ```
 
-Tam kalite: `node football-yap.js football-pilot`. Çıktı varsa otomatik ezilmez; isteyerek `--yeniden` ekle. İsteğe bağlı yerel müzik; 720p önizleme ve 1080p çıktı, 30 FPS, CPU libx264. Sahne geçişleri 0,25 saniyelik kararma/açılmadır. Grafikler ve kesim alanları henüz sabit.
+Tam kalite: `node football-yap.js football-pilot`. Çıktı varsa otomatik ezilmez; isteyerek `--yeniden` ekle. İsteğe bağlı yerel müzik; 720p önizleme ve 1080p çıktı, 30 FPS, CPU libx264. V2: kısa renkli kaydırma geçişleri, rakamların sıralı belirmesi, hafif portre hareketi, karşılaşma/kategori skoru ve soyut spor yayını arka planı. Kazanan fotoğrafı kırpılmaz.
 
 ## Kendi videon
 
@@ -28,3 +28,7 @@ Mevcut Vidarc panelinden bağımsız. Önce küçük bir pilot oluştur; panel b
 ## Ses
 
 Kullanım izni olan `music.wav` veya `music.mp3` dosyasını `uretim/football-pilot/` içine koy. Ortak müzik için `uretim/football-assets/` içine koy (işe özel dosya öncelikli). Müzik kısa ise döngüye alınır, video süresine kesilir ve baş/son fade uygulanır. Dosya yoksa uyarı verir ve sessiz video üretir. `node football-yap.js football-pilot --preview --yeniden` ile yeniden üret.
+
+## V2: alternatif kazanan görselleri
+
+`winner.jpg` yanında `winner-1.jpg`, `winner-2.png` gibi en fazla 12 numaralı görsel ekle. Her kazanmada sıradaki görsel kullanılır, tükenince başa döner. Dosya yoksa önceki davranış korunur. Müzik ses seviyesi -16 LUFS hedefiyle dengelenir, çıktı boyunca ses ve görüntü aynı süreye kesilir. Geçişler sabit süreli; otomatik beat tespiti henüz yok.
