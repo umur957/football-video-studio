@@ -60,3 +60,12 @@ test("her sahnede Windows uyumlu H.264 8 bit 4:2:0 profil zorlanır",()=>{
     assert.equal(args[args.indexOf("-level:v")+1],"4.1");
   }
 });
+test("winner clips discovered separately from photos, in numbered order",()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-clips-"));
+  try {init(root);const p=path.join(root,"uretim","football-assets","players","messi");
+    for(const name of ["portrait.jpg","winner.png","winner.mp4","winner-2.webm","winner-4.mov","unrelated.mp4"])fs.writeFileSync(path.join(p,name),"fixture");
+    const group=photos(root,["messi"]).messi;
+    assert.deepEqual(group.clips.map(x=>path.basename(x)),["winner.mp4","winner-2.webm","winner-4.mov"]);
+    assert.deepEqual(group.winners.map(x=>path.basename(x)),["winner.png"]);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
