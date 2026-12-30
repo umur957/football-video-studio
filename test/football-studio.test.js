@@ -1,0 +1,38 @@
+"use strict";
+const {test}=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path"),{spawnSync}=require("node:child_process");
+const {createServer}=require("../football-studio"),{saveProject,makeProject}=require("../lib/football-proje");
+const data={source:"PitchAPI",league:"l_0bfbkO",season:"2026/2027",retrievedAt:"2026-12-30T00:00:00Z",matchesFetched:2,matchesListed:2,matchIssues:[],playerIssues:[],players:[{id:"p_000001",name:"First Player",values:{goals:2,minutes_played:300,assists:1}},{id:"p_000002",name:"Second Player",values:{goals:1,minutes_played:300,assists:1}}]};
+test("loopback panel API, authenticated upload, attribution, no overwrite, path guards, project creation",async t=>{
+ if(["ffmpeg","ffprobe"].some(x=>spawnSync(x,["-version"],{stdio:"ignore",windowsHide:true}).status!==0)){t.skip("ffmpeg/ffprobe PATH üzerinde yok");return;}
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-panel-"));
+ const result=makeProject(data,{main:"p_000001",count:1,metricCount:2});
+ saveProject(root,"example",result);
+ const season=path.join(root,"uretim","football-data","season-l_0bfbkO-2026-2027");
+ fs.mkdirSync(season,{recursive:true});fs.writeFileSync(path.join(season,"season.json"),JSON.stringify(data));
+ const {server,token,close}=createServer({root,port:0,probe:"ffprobe"});await new Promise(r=>server.listen(0,"127.0.0.1",r));
+ const base="http://127.0.0.1:"+server.address().port;
+ const get=(p,headers={})=>fetch(base+p,{headers:{"X-Studio-Token":token,...headers}});
+ const post=(b)=>fetch(base+"/api/action",{method:"POST",headers:{"X-Studio-Token":token,"Content-Type":"application/json"},body:JSON.stringify(b)});
+ try{
+  assert.equal((await fetch(base+"/api/projects")).status,403);
+  assert.equal((await get("/api/projects",{Origin:"https://wrong.example"})).status,403);
+  const html=await get("/");assert.equal(html.status,200);assert.ok((await html.text()).includes("Football Studio"));
+  assert.deepEqual(await (await get("/api/projects")).json(),["example"]);
+  const p=await (await get("/api/project?job=example")).json();assert.equal(p.players.length,2);assert.equal(p.players[0].portrait,null);
+  assert.equal((await get("/api/project?job=..%2F")).status,400);
+  assert.equal((await post({action:"render",job:"example",approved:true})).status,400);
+  const fresh=await post({action:"create",job:"new",league:data.league,season:data.season,main:"p_000001",count:1,metrics:2});assert.equal(fresh.status,200);
+  const img=path.join(root,"sample.jpg"),ff=spawnSync("ffmpeg",["-v","error","-f","lavfi","-i","color=c=red:s=64x64","-frames:v","1","-threads","1",img]);
+  assert.equal(ff.status,0);
+  const params={job:"example",player:p.players[0].folder,kind:"portrait",ext:"jpg",credit:"Fixture",license:"Own work",source:"Test fixture",confirmed:"yes"};
+  const upload=(q,body)=>fetch(base+"/api/upload?"+new URLSearchParams(q),{method:"POST",headers:{"Content-Type":"application/octet-stream","X-Studio-Token":token},body});
+  assert.equal((await upload({...params,confirmed:"no"},fs.readFileSync(img))).status,400);
+  assert.equal((await upload(params,Buffer.from("not media"))).status,400);
+  assert.equal((await upload(params,fs.readFileSync(img))).status,200);
+  assert.equal((await upload(params,fs.readFileSync(img))).status,409);
+  const folder=path.join(root,"uretim","example","players",p.players[0].folder);assert.match(fs.readFileSync(path.join(folder,"ATIF.txt"),"utf8"),/Fixture/);
+  const media="/media?"+new URLSearchParams({job:"example",player:p.players[0].folder,file:"portrait.jpg"});assert.equal((await get(media)).status,403);
+  const m=await get(media,{Cookie:"FootballStudioSession="+token,Range:"bytes=0-5"});assert.equal(m.status,206);assert.equal((await m.arrayBuffer()).byteLength,6);
+  const after=await (await get("/api/project?job=example")).json();assert.equal(after.players[0].portrait,"portrait.jpg");
+ }finally{server.closeAllConnections();await close();fs.rmSync(root,{recursive:true,force:true});}
+});
