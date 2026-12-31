@@ -83,7 +83,7 @@ test("compact pilot removes repeated intro, leaves multi-round duration alone",(
  assert.equal(scenes.reduce((a,s)=>a+s.duration,0),26);
  assert.equal(scenes[0].duration,3);assert.equal(scenes.at(-1).duration,2);assert.equal(scenes.some(s=>s.kind==="match"),false);
  const cues=require("../lib/football").cueSchedule(scenes);
- assert.equal(cues[0].at,3.1);assert.equal(cues.filter(x=>x.kind==="point").length,3);
+ assert.equal(cues[0].at,5.7);assert.ok(cues.every((c,i)=>c.kind==="tick"&&(!i||c.at-cues[i-1].at>=10)));
 });
 test("cutout is used only for exact current portrait and verified derived bytes",()=>{
  const {cutoutFile}=require("../lib/football"),crypto=require("node:crypto");
@@ -120,4 +120,30 @@ test("comparison layouts alternate and percentage bars represent absolute 0–10
  assert.deepEqual(comparisonPresentation({left:87.3,right:80,leftText:"87.3%",rightText:"80%"},2),{layout:"split",barMax:100,percentage:true});
  assert.equal(comparisonPresentation({left:-4,right:3},3).barMax,null);
  assert.equal(comparisonPresentation({left:0,right:0},3).barMax,0);
+});
+
+test("long series keeps runtime, summarizes oriented results and tied categories",()=>{
+ const p=structuredClone(pilot);p.openingSeconds=10;p.closingSeconds=14;
+ p.players.third="THIRD PLAYER";p.rounds.push({left:"third",right:"messi",metrics:[{title:"Tie",left:1,right:1,better:"higher"},{title:"Goals",left:0,right:2,better:"higher"}]});
+ const scenes=plan(p),summary=scenes.find(s=>s.kind==="summary");
+ assert.equal(scenes[0].duration,5);assert.equal(summary.duration,16);assert.equal(scenes.at(-1).duration,3);
+ assert.equal(summary.focus,"messi");assert.equal(summary.wins,1);assert.equal(summary.losses,1);
+ assert.equal(summary.draws,0);assert.equal(summary.points,2);assert.equal(summary.against,2);assert.equal(summary.tied,1);
+ assert.equal(scenes.reduce((a,s)=>a+s.duration,0),66);
+});
+test("winner clips reserved for results and only used once throughout series",()=>{
+ const {assignWinnerClips}=require("../lib/football");
+ const p=structuredClone(pilot);p.rounds.push(structuredClone(p.rounds[0]));
+ const scenes=plan(p),files=assignWinnerClips(scenes,{mbappe:{clips:["a.webm"]},messi:{clips:["b.mp4","c.mp4"]}});
+ assert.equal([...files.values()].filter(x=>x==="a.webm").length,1);
+ assert.equal(scenes[[...files.entries()].find(([i,f])=>f==="a.webm")[0]].kind,"result");
+ assert.equal(new Set(files.values()).size,files.size);
+});
+
+test("NVENC is explicitly requested and preserves Windows-compatible format",()=>{
+ const {videoCodecArgs}=require("../lib/football");
+ const args=videoCodecArgs(false,"h264_nvenc");
+ assert.equal(args[args.indexOf("-c:v")+1],"h264_nvenc");
+ assert.equal(args[args.indexOf("-pix_fmt")+1],"yuv420p");
+ assert.equal(args.includes("-crf"),false);
 });

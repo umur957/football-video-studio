@@ -111,3 +111,13 @@ Commons araması kişi başına en çok beş sonuç, açık lisans metadata filt
 ### Fotoğraf adayları: kaynak hataları
 
 `node football-medya.js mbappe-ucl-2026` varsayılan auto modunda Commons aramasını dener; hata alırsa bu çalıştırmada Commons'a tekrar istek atmaz ve bağımsız Openverse indeksinde arar. Sonuç bulunmazsa da Openverse denenir. Açıkça `--kaynak openverse` veya `--kaynak commons` seçilebilir. `--yenile` mevcut aday arama önbelleğini yeniler (portrelere dokunmaz). Hata kodu yazdırılır; kısmi rapor korunur. HTTP 429 alan kaynağa art arda tekrar istek atma. Openverse için yalnız Commons/Flickr kaynak sayfaları ve uygun açık lisans metadata adayları listelenir; gerçek lisansı ve kişiyi kaynak sayfasından doğrula. Otomatik indirme yok.
+
+
+### V6 — uzun video kurgusu
+
+- Birden fazla karşılaşmada giriş en fazla 5 saniye; artan süre kapanışa aktarılır. Toplam süre değişmez.
+- Aynı ana oyuncu tüm karşılaşmalarda yer alıyorsa kapanışta karşılaşma galibiyet/beraberlik/mağlubiyetleri, toplam kategori puanları, eşit kategoriler ve her rakibin sonucu gösterilir. Bu sonuçlar yalnız seçilen veri ve kategorilere aittir.
+- Her izinli kazanan video dosyası bir render boyunca en fazla bir kez kullanılır; öncelik karşılaşma sonlarına verilir. Alternatif dosyalar varsa farklı kesitler seçilir. Diğer sahnelerde onaylı kazanan fotoğrafları veya portre gösterilir. Daha fazla çeşitlilik için winner-1, winner-2 vb. yükle.
+- Seyrek, düşük seviyeli kısa efektler (en az 10 saniye aralık); mevcut yerel müzik varsa iki geçişli yayın ses dengelemesi. Müzik yoksa sadece seyrek efektler, müzik üretilmez.
+- İsteğe bağlı Windows NVIDIA H.264 kodlayıcı: PowerShell'de `$env:FOOTBALL_ENCODER="nvenc"` yazıp aynı terminalde paneli veya render komutunu çalıştır. Başlangıç yoklaması başarısızsa CPU kullanılır. Render sırasında GPU hatası olursa `Remove-Item Env:FOOTBALL_ENCODER` ile ayarı kaldırıp yeniden dene. Filtreler hâlâ CPU'da çalışabilir; hız garantisi yoktur.
+- Mevcut projeler, istatistik önbelleği ve medya dosyaları değişmez. Önizlemeyi yeniden oluşturmak için `node football-yap.js <is> --preview --yeniden` (yalnız mevcut önizleme çıktısı yenilenir).
