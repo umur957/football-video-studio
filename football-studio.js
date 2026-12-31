@@ -1,9 +1,9 @@
 "use strict";
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),os=require("node:os"),crypto=require("node:crypto");
 const {spawn,spawnSync}=require("node:child_process"),{pipeline}=require("node:stream/promises"),{Transform}=require("node:stream");
-const {plan,musicFile}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
+const {plan,musicFile,cutoutFile}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
 const library=require("./lib/football-library");
-const {reviewedPhotos}=require("./lib/football-photo-catalog");
+const {reviewedPhotos,reviewedVideos}=require("./lib/football-photo-catalog");
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/, playerId=/^p_[A-Za-z0-9]{6}$/, leagueId=/^l_[A-Za-z0-9]{6}$/, seasonRe=/^\d{4}(?:\/\d{4})?$/;
 const mediaRe=/^(?:portrait\.(?:jpg|jpeg|png|webp)|winner(?:-(?:[1-9]|1[0-2]))?\.(?:jpg|jpeg|png|webp|mp4|mov|webm|mkv))$/i;
 const imageRe=/\.(?:jpg|jpeg|png|webp)$/i;
@@ -35,9 +35,11 @@ function projectInfo(root,job){
   const reviewed=reviewedPhotos(p?.id);
   const options=[...reviewed,...found.filter(x=>!reviewed.some(y=>{try{return decodeURIComponent(y.page)===decodeURIComponent(x.page);}catch{return y.page===x.page;}}))];
   const saved=playerId.test(p?.id||"")?library.listAssets(root,p.id):[];
-  return {folder,name,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,portrait:files.find(f=>/^portrait\./i.test(f))||null,clips:files.filter(f=>!imageRe.test(f)).length};
+  const portrait=files.find(f=>/^portrait\./i.test(f))||null;
+  const cutout=portrait?!!cutoutFile(path.join(dir,"players",folder),path.join(dir,"players",folder,portrait)):false;
+  return {folder,name,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,videoCandidates:reviewedVideos(p?.id),portrait,cutout,clips:files.filter(f=>!imageRe.test(f)).length};
  });
- const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:14+6*r.metrics.length,ready:!!project.source?.players&&[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
+ const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:8+6*r.metrics.length,ready:!!project.source?.players&&[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
  for(const name of [job+"-preview.mp4",job+".mp4"]){if(regular(path.join(dir,"Videos",name)))result.outputs.push(name);}
  return result;
 }
@@ -181,3 +183,4 @@ function createServer({root=__dirname,port=4174,probe,spawnFn=spawn}={}){
 }
 if(require.main===module){const port=4174,{server}=createServer({port});server.listen(port,"127.0.0.1",()=>console.log("Football Studio: http://127.0.0.1:"+port));server.on("error",e=>{console.error("Football Studio:",e.message);process.exitCode=1;});}
 module.exports={createServer,projectInfo,validateMedia};
+
