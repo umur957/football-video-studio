@@ -42,10 +42,11 @@ test("loopback panel API, authenticated upload, attribution, no overwrite, path 
   assert.equal((await post({action:"pilot",job:"example",target:"short-edit",round:0})).status,400);
   assert.equal((await upload({...params,player:p.players[1].folder},fs.readFileSync(img))).status,200);
   const short=await post({action:"pilot",job:"example",target:"short-edit",round:0});assert.equal(short.status,200);
-  const shortInfo=await short.json();assert.equal(shortInfo.seconds,26);assert.equal(shortInfo.rounds,1);assert.ok(shortInfo.players.every(p=>p.portrait));
+  const shortInfo=await short.json();assert.equal(shortInfo.seconds,20);assert.equal(shortInfo.rounds,1);assert.ok(shortInfo.players.every(p=>p.portrait));
   assert.equal((await post({action:"pilot",job:"example",target:"short-edit",round:0})).status,400);
   assert.equal((await (await get("/api/project?job=example")).json()).seconds,42);
   const newer=await post({action:"create",job:"newer",league:data.league,season:data.season,main:"p_000001",count:1,metrics:2,library:true});
   assert.equal(newer.status,200);assert.equal((await newer.json()).players[0].portrait,"portrait.jpg");
  }finally{server.closeAllConnections();await close();fs.rmSync(root,{recursive:true,force:true});}
 });
+
