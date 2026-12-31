@@ -113,3 +113,11 @@ test("reused clips seek to different safe positions without shortening the scene
  assert.equal(clipStart(2,3.5,4),0);
  assert.equal(clipStart(null,3.5,4),0);
 });
+
+test("comparison layouts alternate and percentage bars represent absolute 0–100%",()=>{
+ const {comparisonPresentation}=require("../lib/football");
+ assert.deepEqual(comparisonPresentation({left:8,right:6},1),{layout:"center",barMax:8,percentage:false});
+ assert.deepEqual(comparisonPresentation({left:87.3,right:80,leftText:"87.3%",rightText:"80%"},2),{layout:"split",barMax:100,percentage:true});
+ assert.equal(comparisonPresentation({left:-4,right:3},3).barMax,null);
+ assert.equal(comparisonPresentation({left:0,right:0},3).barMax,0);
+});
