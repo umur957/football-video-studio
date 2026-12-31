@@ -38,8 +38,9 @@ test("pilot preserves selected statistics and source, leaves full project intact
  const {pilotProject}=require("../lib/football-proje");
  const original=makeProject(report,{main:"p_000000"}).project,before=JSON.stringify(original);
  const p=pilotProject(original,1);
- assert.equal(p.seconds,50);assert.equal(p.people.length,2);assert.equal(p.project.rounds.length,1);
+ assert.equal(p.seconds,45);assert.equal(p.project.style,"cinematic-v7");assert.equal(p.people.length,2);assert.equal(p.project.rounds.length,1);
  assert.deepEqual(p.project.rounds[0],original.rounds[1]);assert.equal(p.project.source.retrievedAt,original.source.retrievedAt);
  assert.equal(JSON.stringify(original),before);assert.throws(()=>pilotProject(original,12),/Geçersiz/);
 });
+
 

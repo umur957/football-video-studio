@@ -121,3 +121,24 @@ Commons araması kişi başına en çok beş sonuç, açık lisans metadata filt
 - Seyrek, düşük seviyeli kısa efektler (en az 10 saniye aralık); mevcut yerel müzik varsa iki geçişli yayın ses dengelemesi. Müzik yoksa sadece seyrek efektler, müzik üretilmez.
 - İsteğe bağlı Windows NVIDIA H.264 kodlayıcı: PowerShell'de `$env:FOOTBALL_ENCODER="nvenc"` yazıp aynı terminalde paneli veya render komutunu çalıştır. Başlangıç yoklaması başarısızsa CPU kullanılır. Render sırasında GPU hatası olursa `Remove-Item Env:FOOTBALL_ENCODER` ile ayarı kaldırıp yeniden dene. Filtreler hâlâ CPU'da çalışabilir; hız garantisi yoktur.
 - Mevcut projeler, istatistik önbelleği ve medya dosyaları değişmez. Önizlemeyi yeniden oluşturmak için `node football-yap.js <is> --preview --yeniden` (yalnız mevcut önizleme çıktısı yenilenir).
+
+
+## V7 – sinematik kısa tasarım testi
+
+Ana proje V6 olarak korunur. Football Studio panelinde **Kısa tasarım testi** alanından
+iki portresi hazır bir karşılaşmayı seçip **Bağımsız pilot oluştur** düğmesine bas.
+Yeni pilot `style: "cinematic-v7"` kullanır: 3 sn giriş, her kategoriye 2,5 sn
+karşılaştırma + 2,5 sn sonuç, 5 sn genel sonuç ve 2 sn kapanış. Yedi kategori
+45 saniye sürer. Mevcut pilotlar ve uzun projeler değişmez.
+
+Yeni sahnelerde özgün gece stadı zemin tasarımı, büyük oyuncu görselleri, farklı
+renkler, hareketli rakamlar ve alt bantta skor bulunur. Kategori kazananında
+izinli yerel kesit varsa öncelikle o gösterilir; ikinci ayrı kesit genel sonuç
+için ayrılır, kalan ayrı kesitler diğer kategori kazananlarına gider. Bir kesit
+aynı üretimde tekrar kullanılmaz; kesit yoksa onaylı fotoğraf gösterilir.
+Dikey kesit orantısı korunarak bulanık alanla tamamlanır. Fotoğrafın doğru
+oyuncuyu gösterdiğini, atıfları ve kullanım iznini kontrol et. Müzik mevcut
+proje/ortak kütüphaneden alınır; dış kaynak müziği otomatik indirilmez.
+
+Pilot oluşturduktan sonra ortak kütüphaneden eksikleri getir ve **720p önizleme**
+ile yeni işi üret. Uzun projeye uygulamadan önce tasarımı onayla.

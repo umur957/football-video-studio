@@ -147,3 +147,26 @@ test("NVENC is explicitly requested and preserves Windows-compatible format",()=
  assert.equal(args[args.indexOf("-pix_fmt")+1],"yuv420p");
  assert.equal(args.includes("-crf"),false);
 });
+
+test("V7 compact pilot lasts 45 seconds for seven metrics, counts ties honestly",()=>{
+ const {pilotSeconds,isCinematic}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v7";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({...p.rounds[0].metrics[0],left:i===2?8:7}));
+ const scenes=plan(p);assert.equal(isCinematic(p),true);
+ assert.equal(pilotSeconds(7),45);assert.equal(scenes.reduce((a,s)=>a+s.duration,0),45);
+ assert.equal(scenes.filter(s=>s.kind==="match").length,0);
+ assert.equal(scenes.filter(s=>s.kind==="winner"&&s.winner===null).length,1);
+ const result=scenes.find(s=>s.kind==="result");assert.equal(result.rightScore,6);assert.equal(result.leftScore,0);
+ assert.equal(result.duration,5);
+});
+test("V7 clip priority shows category winner first, reserves another clip for final",()=>{
+ const {assignWinnerClips}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v7";
+ const scenes=plan(p),clips={mbappe:{clips:["a.webm","b.mp4","c.mov"]},messi:{clips:["d.mp4"]}};
+ const assignments=assignWinnerClips(scenes,clips,true);
+ assert.equal(new Set(assignments.values()).size,assignments.size);
+ const a=[...assignments].find(([,f])=>f==="a.webm");
+ const b=[...assignments].find(([,f])=>f==="b.mp4");
+ assert.equal(scenes[a[0]].kind,"winner");assert.equal(scenes[b[0]].kind,"result");
+ assert.equal(scenes[[...assignments].find(([,f])=>f==="c.mov")[0]].kind,"winner");
+});
