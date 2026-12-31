@@ -142,3 +142,18 @@ proje/ortak kütüphaneden alınır; dış kaynak müziği otomatik indirilmez.
 
 Pilot oluşturduktan sonra ortak kütüphaneden eksikleri getir ve **720p önizleme**
 ile yeni işi üret. Uzun projeye uygulamadan önce tasarımı onayla.
+
+## V8 – okunaklı skor ve akıcı geçişler
+
+Yeni bağımsız pilotlar `cinematic-v8` stilini kullanır; V7 pilotları ve uzun
+projeler olduğu gibi kalır. Aynı 45 saniyelik yedi kategorili plan korunur.
+Karşılaştırma değerleri ortadaki, oyuncu isimleriyle etiketli alandadır;
+kazanan kesitleri oranları korunarak geniş bir medya alanında, rakam ve skor
+ise ayrı alanda gösterilir. Geçişte tüm görüntüyü örten düz renk yerine kısa
+hareketli bir vurgu şeridi vardır. Kazananın kategori puanı bir artar; son
+sahne ayrı, animasyonlu toplam kategori skoru gösterir. Beraberlikte puan yoktur.
+
+Mevcut istatistikler, lisanslı medya ve müzik kuralları değişmez. Tek video
+kesiti varsa ilk uygun kategori kazananında kullanılır; kalan sahnelerde
+alternatif onaylı görseller veya portre kullanılır. Bu pilotta otomatik
+müzik ritmi algılama veya yeni müzik üretimi yoktur.

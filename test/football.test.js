@@ -170,3 +170,13 @@ test("V7 clip priority shows category winner first, reserves another clip for fi
  assert.equal(scenes[a[0]].kind,"winner");assert.equal(scenes[b[0]].kind,"result");
  assert.equal(scenes[[...assignments].find(([,f])=>f==="c.mov")[0]].kind,"winner");
 });
+
+test("V8 pilot timing, score and ties preserve V7 data semantics",()=>{
+ const {isCinematic}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v8";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({...p.rounds[0].metrics[0],left:i===2?8:7}));
+ const v8=plan(p);p.style="cinematic-v7";
+ assert.deepEqual(v8,plan(p));assert.equal(isCinematic({style:"cinematic-v8"}),true);
+ assert.equal(v8.reduce((a,s)=>a+s.duration,0),45);
+ assert.equal(v8.find(s=>s.kind==="result").rightScore,6);
+});
