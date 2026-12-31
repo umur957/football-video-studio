@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const path = require("node:path");
 const {client,list,champions,sampleMatch,save} = require("./lib/football-veri");
 async function main() {
@@ -34,3 +36,4 @@ async function main() {
   } else throw new Error("Kullanım: kontrol | ligler | ornek [ligID] [sezon] | maclar <ligID> [sezon] | oyuncular <maçID>");
 }
 main().catch(e=>{ console.error("Hata:",e.message); process.exitCode=1; });
+}

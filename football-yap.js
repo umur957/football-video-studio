@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const football=require("./lib/football");
 const ortak=require("./lib/ortak");
 try {
@@ -11,3 +13,4 @@ try {
     console.log("Hazır: "+seconds+" sn · "+outfile);
   }
 } catch(e) { ortak.bitir(new ortak.OrtakHata("football_hata",e.message,{cikis:ortak.CIKIS.GIRDI})); }
+}

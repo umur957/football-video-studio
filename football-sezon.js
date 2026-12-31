@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const path=require("node:path");
 const {client}=require("./lib/football-veri"),{fetchSeason}=require("./lib/football-sezon");
 async function main(){
@@ -18,3 +20,4 @@ async function main(){
   for(const p of top)console.log(p.id,p.name,"· gol",p.values.goals,"· asist",p.values.assists??"N/A","· dakika",p.values.minutes_played,"· gol/90",p.values.goals_per90.toFixed(2));
 }
 main().catch(e=>{console.error("Hata:",e.message);process.exitCode=1;});
+}

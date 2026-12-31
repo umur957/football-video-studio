@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const { spawnSync } = require("node:child_process");
 const readline = require("node:readline/promises");
 const path = require("node:path");
@@ -52,3 +54,4 @@ async function main(){
   } else console.log("Üretmek için: node vs-yap.js "+result.job);
 }
 main().catch(e=>ortak.bitir(e instanceof ortak.OrtakHata?e:new ortak.OrtakHata("vs_girdi",e.message,{cikis:ortak.CIKIS.GIRDI})));
+}

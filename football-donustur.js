@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const ortak=require("./lib/ortak"),{prepare}=require("./lib/football-donustur");
 try{
   const args=process.argv.slice(2);
@@ -9,3 +11,4 @@ try{
   console.log("İstatistikleri ve görsel lisanslarını kontrol et. İstersen players/ust ve players/alt klasörlerine winner.jpg ekle.");
   console.log("Önizleme: node football-yap.js "+args[1]+" --preview");
 }catch(e){ortak.bitir(new ortak.OrtakHata("football_donustur",e.message,{cikis:ortak.CIKIS.GIRDI}));}
+}

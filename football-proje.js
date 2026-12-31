@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const fs=require("node:fs"),path=require("node:path"),{makeProject,saveProject,copyProjectMedia}=require("./lib/football-proje");
 try{
  const [league,season,main,job,...args]=process.argv.slice(2);
@@ -21,3 +23,4 @@ try{
  console.log("Fotoğraf adayları: node football-medya.js "+job);
  console.log("Onaylı portreler ve varsa yerel izinli müzik tamamlanınca: node football-yap.js "+job+" --preview");
 }catch(e){console.error("Hata:",e.message);process.exitCode=1;}
+}

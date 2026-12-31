@@ -1,4 +1,6 @@
 "use strict";
+// Importing CLI modules must not launch commands or read credentials.
+if (require.main === module) {
 const fs=require("node:fs"),path=require("node:path"),{prepare}=require("./lib/football-medya");
 async function main(){
  const [job,...args]=process.argv.slice(2);if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job||"")||job.length>64)throw new Error("Kullanım: node football-medya.js <iş-adı> [--kaynak commons|openverse|auto] [--yenile] [--oyuncu klasör] [--sorgu arama]");
@@ -14,3 +16,4 @@ async function main(){
  const html=await prepare(dir,p,options);console.log("Fotoğraf adayları: "+html+" (tarayıcıda aç; görseller otomatik indirilmez).");
 }
 main().catch(e=>{console.error("Hata:",e.message,"· Kısmi medya-adaylari.html mevcutsa inceleyebilirsin.");process.exitCode=1;});
+}
