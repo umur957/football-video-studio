@@ -76,3 +76,28 @@ test("only a single-round opening carries the two player identifiers",()=>{
  p.rounds.push(structuredClone(p.rounds[0]));const multi=plan(p)[0];
  assert.equal(multi.kind,"opening");assert.equal(multi.left,undefined);assert.equal(multi.right,undefined);
 });
+
+test("compact pilot removes repeated intro, leaves multi-round duration alone",()=>{
+ const p=structuredClone(pilot);p.source={selection:"Pilot subset of existing comparison"};
+ const scenes=plan(p);
+ assert.equal(scenes.reduce((a,s)=>a+s.duration,0),26);
+ assert.equal(scenes[0].duration,3);assert.equal(scenes.at(-1).duration,2);assert.equal(scenes.some(s=>s.kind==="match"),false);
+ const cues=require("../lib/football").cueSchedule(scenes);
+ assert.equal(cues[0].at,3.1);assert.equal(cues.filter(x=>x.kind==="point").length,3);
+});
+test("cutout is used only for exact current portrait and verified derived bytes",()=>{
+ const {cutoutFile}=require("../lib/football"),crypto=require("node:crypto");
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),"football-alpha-"));
+ try{const src=path.join(root,"portrait.jpg"),out=path.join(root,"portrait-cutout.png");
+  fs.writeFileSync(src,"source");fs.writeFileSync(out,"derived");const sha=p=>crypto.createHash("sha256").update(fs.readFileSync(p)).digest("hex");
+  fs.writeFileSync(path.join(root,"portrait-cutout.json"),JSON.stringify({source:"portrait.jpg",sha256:sha(src),cutoutSha256:sha(out)}));
+  assert.equal(cutoutFile(root,src),out);fs.writeFileSync(src,"other");assert.equal(cutoutFile(root,src),null);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+test("sound effects timeline is a valid PCM WAV with nonzero timed cues",()=>{
+ const {writeEffects}=require("../lib/football"),dir=fs.mkdtempSync(path.join(os.tmpdir(),"football-effects-"));
+ try{const f=path.join(dir,"effects.wav");writeEffects(f,plan(pilot));const b=fs.readFileSync(f);
+  assert.equal(b.toString("ascii",0,4),"RIFF");assert.equal(b.readUInt32LE(24),16000);assert.equal(b.readUInt32LE(40),30*16000*2);
+  assert.ok(b.subarray(44).some(x=>x!==0));assert.ok(b.subarray(44,44+16000*2*3).every(x=>x===0));
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
