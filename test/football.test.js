@@ -69,3 +69,10 @@ test("winner clips discovered separately from photos, in numbered order",()=>{
     assert.deepEqual(group.winners.map(x=>path.basename(x)),["winner.png"]);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
+
+test("only a single-round opening carries the two player identifiers",()=>{
+ const p=structuredClone(pilot),first=plan(p)[0];
+ assert.equal(first.kind,"opening");assert.equal(first.left,"messi");assert.equal(first.right,"mbappe");
+ p.rounds.push(structuredClone(p.rounds[0]));const multi=plan(p)[0];
+ assert.equal(multi.kind,"opening");assert.equal(multi.left,undefined);assert.equal(multi.right,undefined);
+});
