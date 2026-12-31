@@ -1,7 +1,7 @@
 "use strict";
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),os=require("node:os"),crypto=require("node:crypto");
 const {spawn,spawnSync}=require("node:child_process"),{pipeline}=require("node:stream/promises"),{Transform}=require("node:stream");
-const {plan,musicFile}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia}=require("./lib/football-proje");
+const {plan,musicFile}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
 const library=require("./lib/football-library");
 const {reviewedPhotos}=require("./lib/football-photo-catalog");
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/, playerId=/^p_[A-Za-z0-9]{6}$/, leagueId=/^l_[A-Za-z0-9]{6}$/, seasonRe=/^\d{4}(?:\/\d{4})?$/;
@@ -37,7 +37,7 @@ function projectInfo(root,job){
   const saved=playerId.test(p?.id||"")?library.listAssets(root,p.id):[];
   return {folder,name,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,portrait:files.find(f=>/^portrait\./i.test(f))||null,clips:files.filter(f=>!imageRe.test(f)).length};
  });
- const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
+ const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:14+6*r.metrics.length,ready:!!project.source?.players&&[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
  for(const name of [job+"-preview.mp4",job+".mp4"]){if(regular(path.join(dir,"Videos",name)))result.outputs.push(name);}
  return result;
 }
@@ -140,6 +140,18 @@ function createServer({root=__dirname,port=4174,probe,spawnFn=spawn}={}){
      if(b.from)copyProjectMedia(root,b.from,b.job);
      if(b.library===true)for(const p of result.people)library.reuseAssets(root,p.id,playerDir(root,b.job,p.folder));
      return respond(projectInfo(root,b.job));
+    }
+    if(b.action==="pilot"){
+     check(safeName(b.job)&&safeName(b.target)&&b.job!==b.target,"Geçersiz pilot adı.");
+     const info=projectInfo(root,b.job),pair=info.pilotPairs.find(p=>p.index===b.round);
+     check(pair?.ready,"Bu karşılaşmanın iki portresini de yükle.");
+     const {project,dir}=getProject(root,b.job),result=pilotProject(project,b.round);
+     for(const p of result.people)playerDir(root,b.job,p.folder);
+     const dest=saveProject(root,b.target,result);
+     copyProjectMedia(root,b.job,b.target);
+     const atif=path.join(dir,"ATIF.txt");
+     if(regular(atif))fs.copyFileSync(atif,path.join(dest,"ATIF.txt"),fs.constants.COPYFILE_EXCL);
+     return respond(projectInfo(root,b.target));
     }
     if(b.action==="library-add"){
      const dir=playerDir(root,b.job,b.player),id=playerIdentity(root,b.job,b.player);
