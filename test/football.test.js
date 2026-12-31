@@ -101,3 +101,15 @@ test("sound effects timeline is a valid PCM WAV with nonzero timed cues",()=>{
   assert.ok(b.subarray(44).some(x=>x!==0));assert.ok(b.subarray(44,44+16000*2*3).every(x=>x===0));
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test("reused clips seek to different safe positions without shortening the scene",()=>{
+ const {clipStart}=require("../lib/football");
+ assert.equal(clipStart(6.5,3.5,0),0);
+ assert.ok(clipStart(6.5,3.5,1)>0);
+ assert.notEqual(clipStart(6.5,3.5,1),clipStart(6.5,3.5,2));
+ assert.equal(clipStart(6.5,3.5,1,2),0);
+ assert.ok(clipStart(6.5,3.5,2,2)>0);
+ assert.ok(clipStart(6.5,3.5,3)<=6.5-3.5);
+ assert.equal(clipStart(2,3.5,4),0);
+ assert.equal(clipStart(null,3.5,4),0);
+});
