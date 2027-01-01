@@ -343,3 +343,8 @@ test("V16 fixes one primary video and never chooses alternate/category media",()
  assert.equal(assignV16Clips(scenes,{messi:group},()=>1).size,0);
  assert.ok([...clips.keys()].every(i=>scenes[i].winner==="messi"));
 });
+
+test("V17 locked winner interval always starts at selected frame and rejects too-short ranges",()=>{
+ const {assignV16Clips}=require("../lib/football");
+ const scenes=[{kind:"winner",winner:"a",duration:3.5},{kind:"result",winner:"a",duration:4}];const images={a:{primaryClip:"one.mp4",clipRange:{start:5,end:10}}};const result=assignV16Clips(scenes,images,()=>20);assert.deepEqual([...result.values()].map(x=>x.start),[5,5]);assert.throws(()=>assignV16Clips(scenes,{a:{primaryClip:"one.mp4",clipRange:{start:5,end:8}}},()=>20),/kısa/);
+});
