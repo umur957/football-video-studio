@@ -3,7 +3,7 @@ const {projectInfo,validateMedia}=require("./football-studio");
 const {importCurated}=require("./lib/football-import");
 const {ffprobe}=require("./ff-yol");
 const path=require("node:path"),fs=require("node:fs");
-(async()=>{
+if(require.main===module)(async()=>{
  const [job,folder]=process.argv.slice(2);
  const p=projectInfo(__dirname,job);
  const players=p.players.filter(x=>x.id&&(!folder||x.folder===folder));
