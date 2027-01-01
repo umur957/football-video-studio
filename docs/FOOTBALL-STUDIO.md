@@ -323,3 +323,28 @@ Ana proje, eski pilotlar ve ortak medya arşivi değişmez.
 Yeni Messi–Ronaldo kariyer projesi için güncel sezon API verisi tek başına
 yeterli değildir. Kariyer toplamları için ortak tarih kesiti ve doğrulanmış
 istatistik kaynakları gerekir.
+
+### V16.1 · Karşılaştırma portre animasyonu ve Ronaldo–Messi
+
+V16 aynı portreyi kullanmaya devam eder; karşılaştırma başında portreler
+dış kenarlardan kısa (0.38 saniye) yumuşak hareketle sabit konumlarına gelir.
+Ardından değerler gösterilir. Rastgele fotoğraf rotasyonu geri gelmez.
+
+Kariyer projesini (12 kategori, 80 saniye) oluşturun:
+
+    node football-kariyer.js
+
+Ardından paneli yenileyin, `ronaldo-messi-career` projesini açın.
+Aday portre kaynakları panelde görünür; indirin, haklarını doğrulayın,
+atıf bilgilerini kaydedip ana portre olarak yükleyin. KAYNAKLAR.txt
+istatistik kaynağını, her oyuncunun veri tarihini ve hedef klipleri içerir.
+Bu tarihli örnek, canlı PitchAPI kariyer verisi değildir ve asist/trofi
+tanımları kaynaklar arasında değişebilir; yayın öncesi kontrol edin.
+PitchAPI kimliği olmadığı için bu projenin medyaları yerel proje altında
+saklanır; ortak kütüphane düğmesi kullanılmaz.
+
+Hedef klipler Ronaldo'nun 13 Ağustos 2017 Camp Nou ve Messi'nin 23 Nisan
+2017 Bernabéu forma sevinçleridir. Bu maç görüntülerinin ticari izinleri
+doğrulanmamıştır, dosyalar dahil edilmez. Yalnız izinli yerel videoyu
+`winner.mp4` olarak seçin. Klip yoksa sabit portre kullanılır.
+Mevcut proje varsa komut üzerine yazmaz; farklı iş adı belirtebilirsiniz.

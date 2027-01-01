@@ -42,7 +42,7 @@ function projectInfo(root,job){
   if(regular(atif))attributions=fs.readFileSync(atif,"utf8").split(/\r?\n/).filter(Boolean).slice(-100);
   return {folder,name,attributions,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,videoCandidates:reviewedVideos(p?.id),portrait,cutout,clips:files.filter(f=>!imageRe.test(f)).length};
  });
- const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:v12PilotSeconds(r.metrics.length),ready:!!project.source?.players&&[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
+ const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:v12PilotSeconds(r.metrics.length),ready:[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait&&playerId.test(p.id||"")))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
  const videoDir=path.join(dir,"Videos");
  if(fs.existsSync(videoDir)){
   result.outputs=fs.readdirSync(safeDir(videoDir)).filter(name=>isOutputName(job,name)&&regular(path.join(videoDir,name))).sort((a,b)=>fs.statSync(path.join(videoDir,b)).mtimeMs-fs.statSync(path.join(videoDir,a)).mtimeMs);
