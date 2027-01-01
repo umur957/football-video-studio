@@ -348,3 +348,12 @@ Hedef klipler Ronaldo'nun 13 Ağustos 2017 Camp Nou ve Messi'nin 23 Nisan
 doğrulanmamıştır, dosyalar dahil edilmez. Yalnız izinli yerel videoyu
 `winner.mp4` olarak seçin. Klip yoksa sabit portre kullanılır.
 Mevcut proje varsa komut üzerine yazmaz; farklı iş adı belirtebilirsiniz.
+
+### V17 · Ronaldo–Messi yayın hazırlığı
+
+- Panelindeki V17 yükseltme düğmesi veya `node football-kariyer.js ronaldo-messi-career --guncelle` mevcut projeyi 28 kategori / 180 saniyeye günceller; eski JSON yedeklenir, medya silinmez.
+- Her oyuncu için tek ana portre ve tek ana kazanan videosu kullanılır. Sağdan kazanan videosunun başlangıç ve bitişini seçip en az 4.1 saniyelik aralığı kaydet. Her sonuçta aynı aralığın başı kullanılır. İsteğe bağlı şeffaf PNG kesiti mevcut portreye bağlı olarak saklanır.
+- Yerel özgün veya kullanım izni olan müziği Proje müziği olarak yükle. Otomatik efekt ve ses normalizasyonu vardır. Kaynak kliplerin sesi kullanılmaz.
+- 720p önizleme ile kontrol et; son 1080p panel render için iki ana klip, sabit aralıklar, müzik ve kullanıcı onayı gerekir.
+- Finalden sonra `node football-kariyer.js ronaldo-messi-career --paket` komutu **Yayin-paketi-...** klasörüne 1280×720 kapak, başlık, açıklama ve kontrol listesi oluşturur. En yeni final kullanılır, önizleme kullanılmaz. Otomatik yayın yapılmaz.
+- Kariyer verisi canlı değildir: Ronaldo 23 Aralık, Messi 28 Kasım 2026. Tanım ve farklı tarihler açıklamada belirtilir. Yayın öncesi güncel değerleri ve tüm izinleri kontrol edin; atıf tek başına kullanım izni değildir.
