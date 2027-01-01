@@ -241,3 +241,26 @@ test("V10 reserves final footage and varies limited clips, keeping 45 seconds",(
  assert.ok(synced.scenes.filter(s=>s.kind==="compare").every(s=>s.duration>=1.8&&s.duration<=2.2));
  assert.equal(scenes[1].duration,2);
 });
+
+test("V11 reserves unique archive clips for finals and preserves score/duration",()=>{
+ const {assignV11Clips,mediaLayout,alignReveals}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v11";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({title:"Metric "+i,left:2,right:1,better:"higher"}));
+ const scenes=plan(p),chosen=assignV11Clips(scenes,{messi:{clips:["one.webm"]}});
+ assert.equal(scenes.reduce((n,s)=>n+s.duration,0),45);
+ assert.equal(chosen.size,1);assert.equal(scenes[[...chosen.keys()][0]].kind,"result");
+ assert.equal(scenes.find(s=>s.kind==="result").leftScore,7);
+ const many=assignV11Clips(scenes,{messi:{clips:["one.webm","two.mp4"]}});
+ assert.equal(new Set(many.values()).size,2);
+ assert.ok(mediaLayout(9/16).mediaW<mediaLayout(16/9).mediaW);
+ const aligned=alignReveals(scenes,[5.3],9);
+ assert.equal(aligned.scenes.reduce((n,s)=>n+s.duration,0),45);
+ assert.equal(aligned.adjusted,1);
+});
+test("V11 beat grid estimates regular pulses and rejects sparse observations",()=>{
+ const {beatGrid}=require("../lib/football");
+ const onsets=Array.from({length:40},(_,i)=>.1+i*.5);
+ const beat=beatGrid(onsets,20);
+ assert.ok(beat);assert.equal(beat.bpm,120);assert.ok(beat.coverage>.9);
+ assert.equal(beatGrid([.1,2,3],20),null);
+});

@@ -196,3 +196,23 @@ kadrajı sonucu etkiler; yüz tespiti yoktur.
 Yerel müziğin yakın enerji artışları bulunursa kategori/kazanan sınırı
 en fazla 0,2 saniye kaydırılır; toplam süre ve skorlar değişmez.
 Bu tam BPM analizi değildir; müzik yoksa orijinal zamanlama korunur.
+
+## V11 – yeni düzen ve ritim pilotu
+
+Yeni bağımsız pilotlar `cinematic-v11` kullanır; eski işler ve 600 saniyelik ana
+projeler korunur. Yedi kategori 45 saniye olarak kalır. Karşılaştırmalarda
+eş boyutlu güvenli fotoğraf alanları, büyük animasyonlu değerler, oran
+çubukları ve sabit kategori skor şeridi vardır. Portrelerin gerçek yüz
+boyutu fotoğrafın kadrajına bağlıdır; otomatik yüz tespiti yoktur.
+Kazanan sahnesinde medya ile istatistikler ayrı alanlardadır; dikey kesitte
+istatistik paneli daha geniştir. Arşiv videosu orijinal oranıyla gösterilir,
+gol görüntüsü olduğu varsayılmaz. Tek kesit varsa finale ayrılır;
+her ayrı kesit en fazla bir kez oynar. Diğer kazananlar onaylı fotoğrafla
+gösterilir. Geçişler kısa renk şeritleriyle yapılır; tam ekran flaş yoktur.
+Özgün prosedürel gece stadyumu gerçek fotoğraf değildir.
+
+Yerel izinli müzikte düzenli enerji vurguları varsa tahmini 75–180 BPM
+ritim ızgarası kullanılır; güvensiz tahminde tespit edilen enerji vurgularına
+dönülür. Karşılaştırma/kazanan sınırı en fazla 0,3 sn kaydırılır, toplam süre
+değişmez. Müzik yoksa standart zamanlama korunur. Bu bir downbeat garantisi
+değildir. Önce kısa pilotu test et; uzun projeye henüz uygulanmaz.
