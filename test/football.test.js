@@ -211,3 +211,17 @@ test("output name validation accepts only own project and render variants",()=>{
  for(const n of ["sample.mp4","sample-preview.mp4","sample-preview-render-1234567890123-aabbccddeeff.mp4","sample-render-1234567890123-abcdefabcdef.mp4"])assert.ok(isOutputName("sample",n));
  for(const n of ["../sample.mp4",".sample-preview.mp4-123.partial.mp4","other-render-1234567890123-aabbccddeeff.mp4","sample-render-1234567890123-abc.mp4"])assert.equal(isOutputName("sample",n),false);
 });
+
+test("V9 short category reveal uses 2+3 seconds, preserves total and score",()=>{
+ const {isCinematic}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v9";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({...p.rounds[0].metrics[0],left:i===2?8:7}));
+ const v9=plan(p);
+ assert.equal(isCinematic(p),true);
+ assert.equal(v9.reduce((a,s)=>a+s.duration,0),45);
+ assert.ok(v9.filter(s=>s.kind==="compare").every(s=>s.duration===2));
+ assert.ok(v9.filter(s=>s.kind==="winner").every(s=>s.duration===3));
+ assert.equal(v9.find(s=>s.kind==="result").rightScore,6);
+ assert.equal(v9.filter(s=>s.kind==="winner"&&!s.winner).length,1);
+ p.style="cinematic-v8";assert.ok(plan(p).filter(s=>s.kind==="compare").every(s=>s.duration===2.5));
+});

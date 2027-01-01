@@ -166,3 +166,20 @@ yeniden render sonunda onu silmek yerine yeni dosya benzersiz bir
 İki taşıma da başarısızsa tamamlanmış geçici MP4 dosyası korunur ve yolu
 hata mesajında gösterilir. Önce oynatıcıyı kapatıp bu dosyayı farklı bir
 MP4 adıyla taşı; yeniden render gerekmeyebilir.
+
+## V9 – sinematik futbol editi
+
+Paneldeki **Bağımsız V9 pilot oluştur** seçeneği yalnız yeni projeyi
+`cinematic-v9` olarak kaydeder. Eski V6/V7/V8 projeleri korunur.
+Yedi kategoride 45 saniye: 3 sn giriş, kategori başına 2 sn karşılaştırma +
+3 sn kazanan, 5 sn final ve 2 sn kapanış. İstatistikler aynı kalır.
+
+- Altın/turkuaz özgün gece arenası, kutusuz büyük portreler, ortada kategori ve değerler.
+- Kazanan kesiti tüm ekranı kullanır; dar kesitlerde oran korunur ve kenarlar bulanık fonla doldurulur.
+- İzinli kesit yoksa onaylı fotoğraf ve hafif hareket kullanılır.
+- Her ayrı kesit en fazla bir kez kullanılır; arşiv kesitleri etiketlenir.
+- Yeni kategoriye boş ekran olmadan kısa yumuşak bulanıklıkla geçilir.
+- Mevcut izinli müzik ve seyrek efekt sistemi korunur. Ritme otomatik eşleme henüz yoktur.
+
+Önce iki oyuncuya ait portreleri ve varsa kazanan videolarını ortak kütüphaneden getir,
+sonra 720p önizleme üret. Henüz uzun projeye uygulanmaz.
