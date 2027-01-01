@@ -53,3 +53,13 @@ test("pilot accepts explicit V14 mode; unknown modes are rejected",()=>{
  assert.notEqual(project.style,"highlight-v14");
  assert.throws(()=>pilotProject(project,0,"unknown"),/Geçersiz pilot kurgu modu/);
 });
+
+test("V16 pilot retains old project and selected round",()=>{
+ const {pilotProject}=require("../lib/football-proje");
+ const original=makeProject(report,{main:"p_000000"}).project;
+ const next=pilotProject(original,0,"highlight-v16");
+ assert.equal(next.project.style,"highlight-v16");
+ assert.equal(next.seconds,50);
+ assert.equal(original.style,undefined);
+ assert.deepEqual(next.project.rounds[0],original.rounds[0]);
+});

@@ -326,3 +326,20 @@ test("V15 reserves explicit category media and uses alternate portraits without 
  const selected=assignHighlightPhotos(scenes,images,clips,true);
  assert.equal(selected.get(idx("ASSISTS")),"assist-photo");
 });
+
+test("V16 fixes one primary video and never chooses alternate/category media",()=>{
+ const {plan,assignV16Clips,isCinematic}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="highlight-v16";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({title:"METRIC "+i,left:i===1?1:3,right:1,better:"higher"}));
+ const scenes=plan(p);
+ assert.equal(isCinematic(p),true);
+ assert.equal(scenes.reduce((n,s)=>n+s.duration,0),50);
+ const group={primaryClip:"main.mp4",clips:["main.mp4","alternate.mp4"],categoryClips:{goals:"category.mp4"}};
+ const clips=assignV16Clips(scenes,{messi:group},()=>10);
+ assert.ok(clips.size>3);
+ assert.ok([...clips.values()].every(c=>c.file==="main.mp4"));
+ assert.deepEqual([...clips.values()].slice(0,3).map(c=>c.start),[0,3.5,0]);
+ assert.equal(assignV16Clips(scenes,{messi:{clips:["alternate.mp4"]}},()=>10).size,0);
+ assert.equal(assignV16Clips(scenes,{messi:group},()=>1).size,0);
+ assert.ok([...clips.keys()].every(i=>scenes[i].winner==="messi"));
+});

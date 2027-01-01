@@ -296,3 +296,30 @@ olarak eklenmez: doğru kişiyi, kaynak dosyayı, lisansı ve ek hakları
 kontrol edin, panelde mevcut dosyayı seçin ve onaylayarak arşivleyin.
 Kurguya uygun gerçek gol/asist klipleri katalogda yoksa sağlanmış veya
 izinli yerel medyayı kategori alanına yükleyin; otomatik eylem tanıma yoktur.
+
+### V16 · Sabit portre ve tek ana video
+
+Kısa tasarım testi altında **V16 · Sabit portre ve tek video** seçin.
+Ana proje, eski pilotlar ve ortak medya arşivi değişmez.
+
+- Her futbolcu için `portrait.jpg/png/webp` ve varsa doğrulanmış
+  `portrait-cutout.png` kullanılır. Render sırasında kaynak, 1080×1440
+  RGBA PNG tuvaline oran bozulmadan sığdırılır; orijinal dosyaya yazılmaz.
+  Karşılaştırma konumu ve ölçeği sabittir, fotoğraf alternatifleri yoktur.
+- Sadece `winner.mp4/webm/mov/mkv` ana video kaynağıdır. Alternatifler ve
+  kategori dosyaları V16'da kullanılmaz. Uygun uzunluktaki videodan ardışık
+  kesitler alınır; kaynak biterse başa dönülür. Klip yoksa veya çok kısaysa
+  sabit ana portre gösterilir. Videonun orijinal sesi kullanılmaz.
+- Karşılaştırma çubukları kaldırılmıştır; skor, kategori ve büyük değerler
+  korunur. Kısa geçiş ve yerel müziğe tahmini ritim hizalama korunur.
+- İdeal kaynaklar benzer belden yukarı kadrajlı, arka planı kaldırılmış
+  görüntüler ve gerçek futbol sahasında çekilmiş izinli hareketli videolardır.
+  Tuval standardı, kaynakta farklı yüz ölçeğini veya arka planı otomatik
+  düzeltemez; bunları medya hazırlığında kontrol edin.
+- Bir oyuncunun ana video dosyasını ve kullanım iznini kontrol edin;
+  eksikse önizleme yine yapılabilir, ancak kazanan portresi görünebilir.
+  Yalnızca kullanıcı tarafından kontrol edilmiş lisanslı medya yayınlanmalıdır.
+
+Yeni Messi–Ronaldo kariyer projesi için güncel sezon API verisi tek başına
+yeterli değildir. Kariyer toplamları için ortak tarih kesiti ve doğrulanmış
+istatistik kaynakları gerekir.
