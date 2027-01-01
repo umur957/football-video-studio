@@ -284,3 +284,14 @@ test("V12 50 second pilot preserves ties and reserves nonoverlapping footage",()
  assert.equal(Math.round(shifted.reduce((n,s)=>n+s.duration,0)*30),1500);
  p.style="cinematic-v11";assert.equal(plan(p).reduce((n,s)=>n+s.duration,0),45);
 });
+
+test("V13 keeps V12 timing and tie semantics without changing earlier styles",()=>{
+ const p=structuredClone(pilot);p.style="cinematic-v13";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({title:"METRIC "+i,left:i===1?1:2,right:1,better:"higher"}));
+ const scenes=plan(p);
+ assert.equal(scenes.reduce((n,s)=>n+s.duration,0),50);
+ assert.equal(scenes.find(s=>s.kind==="result").leftScore,6);
+ assert.equal(scenes.filter(s=>s.kind==="winner"&&!s.winner).length,1);
+ assert.equal(scenes.length,17);
+ p.style="cinematic-v12";assert.deepEqual(plan(p),scenes);
+});

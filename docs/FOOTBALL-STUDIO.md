@@ -237,3 +237,17 @@ birden fazla kesit kullanılabilir; farklı dosyalar aynı görüntüyü
 içeriyorsa otomatik içerik eşleştirme yapılmaz. Müzik varsa V11
 tahmini ritim hizalaması korunur. Fotoğraf ve video haklarını kontrol
 et; örnek videolardan otomatik içerik indirilmez.
+
+## V13 — bağımsız tasarım pilotu
+
+Panelden yeni V13 pilot oluştur; ana proje ve V12 pilot değişmez.
+50 saniyelik (7 kategori) zamanlama ve ayrı onaylı video kesitlerinin
+çakışmayan kullanım kuralı korunur. Skor en üstte ayrı bölgede,
+kazanan metni ayrı bir sonuç panelindedir. Dikey arşiv klipleri
+oranı korunarak tam görüntü yüksekliğine yakın boyutta solda, sonuç
+sağda gösterilir; yatay klipler geniş görünümde kalır. Portrelerde
+üstten hizalanmış sınırlı büyütme ve kadraj kullanılır; yüz algılama
+yapılmaz ve kaynağın yapısına göre elle portre seçmek gerekebilir.
+Daha belirgin sayılar, stadyum ışıkları ve kısa renkli geçiş şeridi
+kullanılır. Kategori/kazanan geçişi yerel müziğin tahmini ritmine
+hizalanmaya devam eder; yeni müzik veya arşiv klibi indirilmez.
