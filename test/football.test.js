@@ -180,3 +180,34 @@ test("V8 pilot timing, score and ties preserve V7 data semantics",()=>{
  assert.equal(v8.reduce((a,s)=>a+s.duration,0),45);
  assert.equal(v8.find(s=>s.kind==="result").rightScore,6);
 });
+
+test("locked output is preserved and completed render is published under a unique name",()=>{
+ const {publishOutput,isOutputName}=require("../lib/football");
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"football-publish-"));
+ try{
+  const dest=path.join(dir,"sample-preview.mp4"),stage=path.join(dir,".stage.partial.mp4");
+  fs.writeFileSync(dest,"previous");fs.writeFileSync(stage,"finished");
+  const io={...fs,renameSync(a,b){if(b===dest)throw Object.assign(new Error("locked"),{code:"EPERM"});fs.renameSync(a,b);}};
+  const actual=publishOutput(stage,dest,true,{io,warn:()=>{}});
+  assert.notEqual(actual,dest);assert.equal(isOutputName("sample",path.basename(actual)),true);
+  assert.equal(fs.readFileSync(dest,"utf8"),"previous");
+  assert.equal(fs.readFileSync(actual,"utf8"),"finished");assert.equal(fs.existsSync(stage),false);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test("if both publication attempts fail, finished temporary video survives",()=>{
+ const {publishOutput}=require("../lib/football");
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),"football-publish-"));
+ try{
+  const dest=path.join(dir,"sample.mp4"),stage=path.join(dir,".stage.partial.mp4");
+  fs.writeFileSync(dest,"old");fs.writeFileSync(stage,"finished");
+  const io={...fs,renameSync(){throw Object.assign(new Error("locked"),{code:"EPERM"});}};
+  assert.throws(()=>publishOutput(stage,dest,true,{io,warn:()=>{}}),/Tamamlanmış video korunuyor/);
+  assert.equal(fs.readFileSync(stage,"utf8"),"finished");assert.equal(fs.readFileSync(dest,"utf8"),"old");
+  assert.equal(publishOutput(stage,dest,true,{warn:()=>{}}),dest);assert.equal(fs.readFileSync(dest,"utf8"),"finished");
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+test("output name validation accepts only own project and render variants",()=>{
+ const {isOutputName}=require("../lib/football");
+ for(const n of ["sample.mp4","sample-preview.mp4","sample-preview-render-1234567890123-aabbccddeeff.mp4","sample-render-1234567890123-abcdefabcdef.mp4"])assert.ok(isOutputName("sample",n));
+ for(const n of ["../sample.mp4",".sample-preview.mp4-123.partial.mp4","other-render-1234567890123-aabbccddeeff.mp4","sample-render-1234567890123-abc.mp4"])assert.equal(isOutputName("sample",n),false);
+});

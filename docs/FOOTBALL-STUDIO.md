@@ -157,3 +157,12 @@ Mevcut istatistikler, lisanslı medya ve müzik kuralları değişmez. Tek video
 kesiti varsa ilk uygun kategori kazananında kullanılır; kalan sahnelerde
 alternatif onaylı görseller veya portre kullanılır. Bu pilotta otomatik
 müzik ritmi algılama veya yeni müzik üretimi yoktur.
+
+### Windows çıktı dosyası kilidi
+
+Önizlemeyi oynatan tarayıcı/medya oynatıcı mevcut MP4 dosyasını kilitliyorsa
+yeniden render sonunda onu silmek yerine yeni dosya benzersiz bir
+`-render-...` adıyla Videos klasörüne kaydedilir ve panelde görünür.
+İki taşıma da başarısızsa tamamlanmış geçici MP4 dosyası korunur ve yolu
+hata mesajında gösterilir. Önce oynatıcıyı kapatıp bu dosyayı farklı bir
+MP4 adıyla taşı; yeniden render gerekmeyebilir.

@@ -18,6 +18,17 @@ test("loopback panel API, authenticated upload, attribution, no overwrite, path 
   assert.equal((await get("/api/projects",{Origin:"https://wrong.example"})).status,403);
   const html=await get("/");assert.equal(html.status,200);assert.ok((await html.text()).includes("Football Studio"));
   assert.deepEqual(await (await get("/api/projects")).json(),["example"]);
+  const videos=path.join(root,"uretim","example","Videos");fs.mkdirSync(videos,{recursive:true});
+  const alternate="example-preview-render-1234567890123-aabbccddeeff.mp4";
+  fs.writeFileSync(path.join(videos,alternate),"finished");
+  fs.writeFileSync(path.join(videos,".example-preview.mp4-123.partial.mp4"),"incomplete");
+  fs.writeFileSync(path.join(videos,"other.mp4"),"other");
+  const listing=await (await get("/api/project?job=example")).json();
+  assert.deepEqual(listing.outputs,[alternate]);
+  const session={Cookie:"FootballStudioSession="+token};
+  const output=await get("/media?"+new URLSearchParams({job:"example",file:alternate}),session);
+  assert.equal(output.status,200);assert.equal(await output.text(),"finished");
+  assert.equal((await get("/media?"+new URLSearchParams({job:"example",file:"other.mp4"}),session)).status,400);
   const p=await (await get("/api/project?job=example")).json();assert.equal(p.players.length,2);assert.equal(p.players[0].portrait,null);
   assert.equal((await get("/api/project?job=..%2F")).status,400);
   assert.equal((await post({action:"render",job:"example",approved:true})).status,400);

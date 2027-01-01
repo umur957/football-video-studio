@@ -1,7 +1,7 @@
 "use strict";
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),os=require("node:os"),crypto=require("node:crypto");
 const {spawn,spawnSync}=require("node:child_process"),{pipeline}=require("node:stream/promises"),{Transform}=require("node:stream");
-const {plan,musicFile,cutoutFile,pilotSeconds}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
+const {plan,musicFile,cutoutFile,pilotSeconds,isOutputName}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
 const library=require("./lib/football-library");
 const {reviewedPhotos,reviewedVideos}=require("./lib/football-photo-catalog");
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/, playerId=/^p_[A-Za-z0-9]{6}$/, leagueId=/^l_[A-Za-z0-9]{6}$/, seasonRe=/^\d{4}(?:\/\d{4})?$/;
@@ -40,7 +40,10 @@ function projectInfo(root,job){
   return {folder,name,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,videoCandidates:reviewedVideos(p?.id),portrait,cutout,clips:files.filter(f=>!imageRe.test(f)).length};
  });
  const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:pilotSeconds(r.metrics.length),ready:!!project.source?.players&&[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
- for(const name of [job+"-preview.mp4",job+".mp4"]){if(regular(path.join(dir,"Videos",name)))result.outputs.push(name);}
+ const videoDir=path.join(dir,"Videos");
+ if(fs.existsSync(videoDir)){
+  result.outputs=fs.readdirSync(safeDir(videoDir)).filter(name=>isOutputName(job,name)&&regular(path.join(videoDir,name))).sort((a,b)=>fs.statSync(path.join(videoDir,b)).mtimeMs-fs.statSync(path.join(videoDir,a)).mtimeMs);
+ }
  return result;
 }
 function seasonPath(root,league,season){check(leagueId.test(league||"")&&seasonRe.test(season||""),"Geçersiz lig/sezon.");return path.join(safeDir(path.join(safeDir(path.join(root,"uretim")),"football-data")),"season-"+league+"-"+season.replace("/","-"));}
@@ -114,7 +117,7 @@ function createServer({root=__dirname,port=4174,probe,spawnFn=spawn}={}){
     check((req.headers.cookie||"").split(/;\s*/).includes("FootballStudioSession="+token),"Oturum gerekli.",403);
     let dir,name=q("file");const job=q("job");
     if(q("player")){check(mediaRe.test(name||""),"Geçersiz medya.");dir=playerDir(root,job,q("player"));}
-    else{check(name===job+".mp4"||name===job+"-preview.mp4","Geçersiz çıktı.");dir=safeDir(path.join(projectDir(root,job),"Videos"));}
+    else{check(isOutputName(job,name),"Geçersiz çıktı.");dir=safeDir(path.join(projectDir(root,job),"Videos"));}
     const f=path.join(dir,name);check(regular(f),"Medya bulunamadı.",404);const size=fs.statSync(f).size,type=mime[path.extname(f).slice(1).toLowerCase()];
     let from=0,to=size-1,status=200;const range=req.headers.range;
     if(range){const m=/^bytes=(\d+)-(\d*)$/.exec(range);check(m,"Geçersiz aralık.",416);from=Number(m[1]);to=m[2]?Math.min(to,Number(m[2])):to;check(from<=to&&from<size,"Geçersiz aralık.",416);status=206;res.setHeader("Content-Range","bytes "+from+"-"+to+"/"+size);}
