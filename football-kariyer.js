@@ -64,20 +64,20 @@ function upgradeCareer(root,job="ronaldo-messi-career"){
  finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}
  return {dest:dir,seconds};
 }
-// Generate a draft publication pack only from an actual full-resolution export.
-function publishPack(root,job="ronaldo-messi-career",output=null){
+// Default to full-resolution final; explicit --720p allows the reviewed preview.
+function publishPack(root,job="ronaldo-messi-career",output=null,{preview720=false}={}){
  if(!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job)||job.length>64)throw Error("Geçersiz proje adı.");
  const dir=path.join(root,"uretim",job),project=JSON.parse(fs.readFileSync(path.join(dir,"football.json"),"utf8"));
  if(project.editVersion!==17||project.rounds[0]?.left!=="cristiano-ronaldo"||project.rounds[0]?.right!=="lionel-messi")throw Error("Önce V17 kariyer projesini oluştur.");
  const scenes=plan(project),seconds=scenes.reduce((n,s)=>n+s.duration,0),videos=path.join(dir,"Videos");
  const {isOutputName}=require("./lib/football");
- const candidates=fs.readdirSync(videos).filter(n=>isOutputName(job,n)&&!n.includes("-preview")&&fs.lstatSync(path.join(videos,n)).isFile()).sort((a,b)=>fs.statSync(path.join(videos,b)).mtimeMs-fs.statSync(path.join(videos,a)).mtimeMs);
+ const candidates=fs.readdirSync(videos).filter(n=>isOutputName(job,n)&&(preview720?n.includes("-preview"):!n.includes("-preview"))&&fs.lstatSync(path.join(videos,n)).isFile()).sort((a,b)=>fs.statSync(path.join(videos,b)).mtimeMs-fs.statSync(path.join(videos,a)).mtimeMs);
  if(output&&!candidates.includes(output))throw Error("Geçersiz final dosyası.");
- const selected=output||candidates[0];if(!selected)throw Error("Önce 1080p final videoyu üret.");
+ const selected=output||candidates[0];if(!selected)throw Error(preview720?"Önce 720p önizlemeyi üret.":"Önce 1080p final videoyu üret veya --720p ekle.");
  const video=path.join(videos,selected),{ffmpeg,ffprobe}=require("./ff-yol"),{execFileSync}=require("node:child_process");
  const probe=JSON.parse(execFileSync(ffprobe,["-v","error","-show_entries","stream=codec_type,width,height:format=duration","-of","json",video],{encoding:"utf8",windowsHide:true}));
  const v=probe.streams.find(s=>s.codec_type==="video");
- if(v?.width!==1920||v?.height!==1080||!probe.streams.some(s=>s.codec_type==="audio")||Math.abs(Number(probe.format.duration)-seconds)>1)throw Error("Final video 1080p, sesli ve güncel süreyle eşleşmeli. Yeniden üret.");
+ if(v?.width!==(preview720?1280:1920)||v?.height!==(preview720?720:1080)||!probe.streams.some(s=>s.codec_type==="audio")||Math.abs(Number(probe.format.duration)-seconds)>1)throw Error("Video "+(preview720?"720p":"1080p")+", sesli ve güncel süreyle eşleşmeli. Yeniden üret.");
  const staging=fs.mkdtempSync(path.join(dir,".publish-")),dest=path.join(dir,"Yayin-paketi-"+Date.now());
  try{
   execFileSync(ffmpeg,["-hide_banner","-loglevel","error","-ss","2.5","-i",video,"-frames:v","1","-vf","scale=1280:720","-q:v","3",path.join(staging,"thumbnail.jpg")],{windowsHide:true});
@@ -86,13 +86,13 @@ function publishPack(root,job="ronaldo-messi-career",output=null){
   for(const [folder,name] of Object.entries(project.players)){const f=path.join(dir,"players",folder,"ATIF.txt");parts.push(name,fs.existsSync(f)?fs.readFileSync(f,"utf8").trim():"MISSING — add verified credits and permissions.");}
   const a=path.join(dir,"ATIF.txt");parts.push("MUSIC",fs.existsSync(a)?fs.readFileSync(a,"utf8").trim():"MISSING — add verified music attribution.","","#Ronaldo #Messi #Football");
   fs.writeFileSync(path.join(staging,"title.txt"),title+"\n");fs.writeFileSync(path.join(staging,"description.txt"),parts.join("\n")+"\n");
-  fs.writeFileSync(path.join(staging,"CHECKLIST.txt"),"Final: "+selected+"\nReview the actual render, portrait identities, every statistic, soundtrack terms, footage rights and required attribution/ShareAlike obligations before uploading. This is a draft, not approval or automatic publishing.\n");
+  fs.writeFileSync(path.join(staging,"CHECKLIST.txt"),"Selected export ("+(preview720?"720p reviewed preview":"1080p final")+"): "+selected+"\nReview the actual render, portrait identities, every statistic, soundtrack terms, footage rights and required attribution/ShareAlike obligations before uploading. This is a draft, not approval or automatic publishing.\n");
   fs.renameSync(staging,dest);return {dest,video};
  }finally{if(fs.existsSync(staging))fs.rmSync(staging,{recursive:true,force:true});}
 }
 if(require.main===module){
  try{const args=process.argv.slice(2),job=args.find(x=>!x.startsWith("--"))||"ronaldo-messi-career";
- if(args.includes("--paket")){const r=publishPack(__dirname,job);console.log("Yayın taslağı hazır: "+r.dest);}
+ if(args.includes("--paket")){const r=publishPack(__dirname,job,null,{preview720:args.includes("--720p")});console.log("Yayın taslağı hazır: "+r.dest);}
  else{const r=args.includes("--guncelle")?upgradeCareer(__dirname,job):createCareer(__dirname,job);console.log("Proje hazır: "+r.dest+" · "+r.seconds+" sn. Mevcut medya korunur; istatistik ve izinleri yayın öncesi kontrol et.");}}
  catch(e){console.error(e.message);process.exitCode=1;}
 }
