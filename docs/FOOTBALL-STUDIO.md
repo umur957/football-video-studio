@@ -251,3 +251,20 @@ yapılmaz ve kaynağın yapısına göre elle portre seçmek gerekebilir.
 Daha belirgin sayılar, stadyum ışıkları ve kısa renkli geçiş şeridi
 kullanılır. Kategori/kazanan geçişi yerel müziğin tahmini ritmine
 hizalanmaya devam eder; yeni müzik veya arşiv klibi indirilmez.
+
+## V14 — Highlight Edit (isteğe bağlı pilot)
+
+Kısa tasarım testi bölümünden V14 veya V13 seçilebilir. V14 yeni ve
+bağımsız bir pilot oluşturur; var olan projeler ve çıktılar değişmez.
+Süre yedi kategoride yine 50 saniyedir. Skor ve beraberlik kuralları aynıdır.
+Kazanan sahnesinde tam tuvalde arka plan, büyük hareketli kaynak görüntüsü
+ve kompakt kategori/sonuç grafiği vardır (yatayda altta, dikeyde yanlarda). Dikey görüntü ve portreler
+orantılı sığdırılır; yatay görüntüler geniş gösterilir. Görüntüler
+gerilmez; geniş görüntünün altında sonuç katmanı görünür. Yatay video
+dosyaları önceliklidir; aynı dosyanın zaman aralıkları çakışmaz. Video
+olmayan sahnelerde onaylı winner.jpg / winner-1.jpg ... winner-12.jpg
+ve portre sırayla kullanılır; fotoğraf sayısı azsa tekrar eder.
+Karşılaştırmada değer çubukları ve kısa, yön değiştiren renkli geçişler
+eklenir. Müzik ritmi önceki tahmini yöntemle hizalanır; yeni müzik yoktur.
+Otomatik aksiyon tespiti, gerçek speed ramp ve yüz algılama yapılmaz.
+Kullanım izni olan farklı, hareketli kesitler ve portreler kaliteyi artırır.

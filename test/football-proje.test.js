@@ -42,3 +42,14 @@ test("pilot preserves selected statistics and source, leaves full project intact
  assert.deepEqual(p.project.rounds[0],original.rounds[1]);assert.equal(p.project.source.retrievedAt,original.source.retrievedAt);
  assert.equal(JSON.stringify(original),before);assert.throws(()=>pilotProject(original,12),/Geçersiz/);
 });
+
+test("pilot accepts explicit V14 mode; unknown modes are rejected",()=>{
+ const {pilotProject,makeProject}=require("../lib/football-proje");
+ const report={source:"PitchAPI",league:"l_0bfbkO",season:"2026/2027",retrievedAt:"2026-12-30T00:00:00Z",matchesFetched:2,matchesListed:2,matchIssues:[],playerIssues:[],players:[{id:"p_000001",name:"First Player",values:{goals:2,minutes_played:300,assists:1}},{id:"p_000002",name:"Second Player",values:{goals:1,minutes_played:300,assists:1}}]};
+ const {project}=makeProject(report,{main:"p_000001",count:1,metricCount:2});
+ const next=pilotProject(project,0,"highlight-v14");
+ assert.equal(next.project.style,"highlight-v14");
+ assert.equal(next.seconds,20);
+ assert.notEqual(project.style,"highlight-v14");
+ assert.throws(()=>pilotProject(project,0,"unknown"),/Geçersiz pilot kurgu modu/);
+});

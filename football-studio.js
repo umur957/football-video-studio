@@ -150,7 +150,7 @@ function createServer({root=__dirname,port=4174,probe,spawnFn=spawn}={}){
      check(safeName(b.job)&&safeName(b.target)&&b.job!==b.target,"Geçersiz pilot adı.");
      const info=projectInfo(root,b.job),pair=info.pilotPairs.find(p=>p.index===b.round);
      check(pair?.ready,"Bu karşılaşmanın iki portresini de yükle.");
-     const {project,dir}=getProject(root,b.job),result=pilotProject(project,b.round);
+     const {project,dir}=getProject(root,b.job),result=pilotProject(project,b.round,b.style);
      for(const p of result.people)playerDir(root,b.job,p.folder);
      const dest=saveProject(root,b.target,result);
      copyProjectMedia(root,b.job,b.target);

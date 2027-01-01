@@ -295,3 +295,20 @@ test("V13 keeps V12 timing and tie semantics without changing earlier styles",()
  assert.equal(scenes.length,17);
  p.style="cinematic-v12";assert.deepEqual(plan(p),scenes);
 });
+
+test("V14 preserves 50 seconds, prefers wide footage and cycles remaining photos without skipping",()=>{
+ const {assignV12Clips,assignHighlightPhotos,isCinematic}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="highlight-v14";
+ p.rounds[0].metrics=Array.from({length:7},()=>({title:"GOALS",left:8,right:6,better:"higher"}));
+ const scenes=plan(p);
+ assert.equal(isCinematic(p),true);
+ assert.equal(scenes.reduce((n,s)=>n+s.duration,0),50);
+ assert.equal(scenes.find(s=>s.kind==="result").leftScore,7);
+ const images={messi:{clips:["vertical","wide"],winners:["photo-a","photo-b"],portrait:"portrait"}};
+ const clips=assignV12Clips(scenes,images,()=>4,f=>f==="wide"?16/9:9/16);
+ assert.equal(clips.get(scenes.findIndex(s=>s.kind==="result")).file,"wide");
+ assert.equal(clips.get(scenes.findIndex(s=>s.kind==="winner")).file,"vertical");
+ const photos=assignHighlightPhotos(scenes,images,clips);
+ assert.deepEqual([...photos.values()],["photo-a","photo-b","portrait","photo-a","photo-b","portrait"]);
+ assert.ok([...photos.keys()].every(i=>!clips.has(i)));
+});
