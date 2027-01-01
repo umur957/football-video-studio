@@ -183,3 +183,16 @@ Yedi kategoride 45 saniye: 3 sn giriş, kategori başına 2 sn karşılaştırma
 
 Önce iki oyuncuya ait portreleri ve varsa kazanan videolarını ortak kütüphaneden getir,
 sonra 720p önizleme üret. Henüz uzun projeye uygulanmaz.
+
+## V10 – geliştirilmiş bağımsız pilot
+
+Yeni pilotlar `cinematic-v10` kullanır; mevcut pilotlar ve uzun projeler değişmez.
+Yedi kategoride 45 saniye korunur. Onaylı arşiv kesitleri kategori ve final
+arasında dağıtılır; tek dosya sınırlı sayıda, farklı zaman konumlarından
+kullanılır. Dikey kesitler kesilmeden arena içinde gösterilir.
+Portre kesitleri üstten hizalı yakın kadraj, yeni özgün arena çizimi,
+sayı animasyonu ve kısa dönüşümlü geçişler içerir. Fotoğrafın orijinal
+kadrajı sonucu etkiler; yüz tespiti yoktur.
+Yerel müziğin yakın enerji artışları bulunursa kategori/kazanan sınırı
+en fazla 0,2 saniye kaydırılır; toplam süre ve skorlar değişmez.
+Bu tam BPM analizi değildir; müzik yoksa orijinal zamanlama korunur.

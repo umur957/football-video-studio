@@ -225,3 +225,19 @@ test("V9 short category reveal uses 2+3 seconds, preserves total and score",()=>
  assert.equal(v9.filter(s=>s.kind==="winner"&&!s.winner).length,1);
  p.style="cinematic-v8";assert.ok(plan(p).filter(s=>s.kind==="compare").every(s=>s.duration===2.5));
 });
+
+test("V10 reserves final footage and varies limited clips, keeping 45 seconds",()=>{
+ const {assignV10Clips,alignReveals}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v10";
+ p.rounds[0].metrics=Array.from({length:7},()=>({...p.rounds[0].metrics[0],left:8,right:6}));
+ const scenes=plan(p),assign=assignV10Clips(scenes,{messi:{clips:["a.webm"]}});
+ assert.equal(assign.size,3);
+ assert.equal(assign.get(scenes.findIndex(s=>s.kind==="result")),"a.webm");
+ assert.equal(scenes.reduce((a,s)=>a+s.duration,0),45);
+ const synced=alignReveals(scenes,[5.13,10.17,14.9]);
+ assert.equal(synced.adjusted,3);
+ assert.equal(Math.round(synced.scenes.reduce((a,s)=>a+s.duration,0)*30),1350);
+ assert.deepEqual(synced.scenes.map(s=>s.winner),scenes.map(s=>s.winner));
+ assert.ok(synced.scenes.filter(s=>s.kind==="compare").every(s=>s.duration>=1.8&&s.duration<=2.2));
+ assert.equal(scenes[1].duration,2);
+});
