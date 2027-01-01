@@ -264,3 +264,23 @@ test("V11 beat grid estimates regular pulses and rejects sparse observations",()
  assert.ok(beat);assert.equal(beat.bpm,120);assert.ok(beat.coverage>.9);
  assert.equal(beatGrid([.1,2,3],20),null);
 });
+
+test("V12 50 second pilot preserves ties and reserves nonoverlapping footage",()=>{
+ const {assignV12Clips,v12PilotSeconds,alignReveals}=require("../lib/football");
+ const p=structuredClone(pilot);p.style="cinematic-v12";
+ p.rounds[0].metrics=Array.from({length:7},(_,i)=>({title:"Metric "+i,left:i===1?1:2,right:1,better:"higher"}));
+ const scenes=plan(p);
+ assert.equal(v12PilotSeconds(7),50);assert.equal(scenes.reduce((n,s)=>n+s.duration,0),50);
+ assert.equal(scenes.find(s=>s.kind==="result").leftScore,6);
+ assert.equal(scenes.filter(s=>s.kind==="winner"&&!s.winner).length,1);
+ const clips=assignV12Clips(scenes,{messi:{clips:["one.webm"]}},()=>6.6);
+ assert.equal(clips.size,2);
+ const final=scenes.findIndex(s=>s.kind==="result"), category=scenes.findIndex(s=>s.kind==="winner");
+ assert.ok(clips.has(final)&&clips.has(category));
+ assert.ok(clips.get(category).start+scenes[category].duration<=clips.get(final).start+1e-6);
+ assert.equal(assignV12Clips(scenes,{messi:{clips:["short.webm"]}},()=>2).size,0);
+ assert.equal(assignV12Clips(scenes,{messi:{clips:["bad.webm"]}},()=>null).size,0);
+ const shifted=alignReveals(scenes,[5.7],9).scenes;
+ assert.equal(Math.round(shifted.reduce((n,s)=>n+s.duration,0)*30),1500);
+ p.style="cinematic-v11";assert.equal(plan(p).reduce((n,s)=>n+s.duration,0),45);
+});

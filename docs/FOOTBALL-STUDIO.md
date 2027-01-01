@@ -216,3 +216,24 @@ ritim ızgarası kullanılır; güvensiz tahminde tespit edilen enerji vurgular�
 dönülür. Karşılaştırma/kazanan sınırı en fazla 0,3 sn kaydırılır, toplam süre
 değişmez. Müzik yoksa standart zamanlama korunur. Bu bir downbeat garantisi
 değildir. Önce kısa pilotu test et; uzun projeye henüz uygulanmaz.
+
+## V12 — bağımsız futbol editi pilotu
+
+Yeni pilot `cinematic-v12` biçiminde oluşturulur. Yedi kategorili pilot
+3 sn giriş, kategori başına 2,5 sn karşılaştırma ve 3,5 sn kazanan,
+3 sn final ve 2 sn kapanış ile 50 sn sürer. Önceki V11 ve 600 sn
+projeler değişmez. Orijinal amber/cyan stadyum grafiği, büyük portreler,
+merkezi değerler ve kısa bulanıklık geçişleri kullanılır.
+Kazanan videosu orijinal oranı korunarak bütün tuvalde kompoze edilir:
+dikey görüntülerde net kesitin arkasında karartılmış bulanık kopya vardır.
+Yatay 16:9 görüntüler alanı doldurur. Arşiv etiketi ve alt sonuç yazısı
+gösterilir. Video yoksa onaylı alternatif kazanan fotoğrafları kullanılır.
+
+Video süresi ffprobe ile ölçülür. Final için son bölüm ayrılır;
+yeterli süre varsa önceki, çakışmayan bölümler kategori kazananlarına
+atanır. Ayrı dosyalar tercih edilir; ölçülemeyen veya yetersiz
+kesitler atlanır. Aynı zaman aralığı tekrar oynatılmaz. Dosya başına
+birden fazla kesit kullanılabilir; farklı dosyalar aynı görüntüyü
+içeriyorsa otomatik içerik eşleştirme yapılmaz. Müzik varsa V11
+tahmini ritim hizalaması korunur. Fotoğraf ve video haklarını kontrol
+et; örnek videolardan otomatik içerik indirilmez.
