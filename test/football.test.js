@@ -312,3 +312,17 @@ test("V14 preserves 50 seconds, prefers wide footage and cycles remaining photos
  assert.deepEqual([...photos.values()],["photo-a","photo-b","portrait","photo-a","photo-b","portrait"]);
  assert.ok([...photos.keys()].every(i=>!clips.has(i)));
 });
+
+test("V15 reserves explicit category media and uses alternate portraits without changing timing",()=>{
+ const {assignV12Clips,assignHighlightPhotos,plan}=require("../lib/football");
+ const p={title:"A VS B",players:{a:"A",b:"B"},style:"highlight-v15",rounds:[{left:"a",right:"b",metrics:[{title:"GOALS",left:3,right:1,better:"higher"},{title:"ASSISTS",left:2,right:1,better:"higher"},{title:"PASS ACCURACY",left:80,right:70,better:"higher"}]}]};
+ const scenes=plan(p),idx=title=>scenes.findIndex(s=>s.kind==="winner"&&s.metric.title===title),end=scenes.findIndex(s=>s.kind==="result");
+ assert.equal(scenes.reduce((n,s)=>n+s.duration,0),26);
+ const images={a:{portrait:"p",winners:["w"],alternatePortraits:["p2"],clips:["general","goal"],reservedClips:["goal"],categoryClips:{goals:"goal"},categoryPhotos:{assists:"assist-photo"}}};
+ const clips=assignV12Clips(scenes,images,()=>7,null,true);
+ assert.equal(clips.get(idx("GOALS")).file,"goal");
+ assert.equal(clips.has(idx("ASSISTS")),false);
+ assert.equal(clips.get(end).file,"general");
+ const selected=assignHighlightPhotos(scenes,images,clips,true);
+ assert.equal(selected.get(idx("ASSISTS")),"assist-photo");
+});

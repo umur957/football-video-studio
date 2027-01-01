@@ -268,3 +268,31 @@ Karşılaştırmada değer çubukları ve kısa, yön değiştiren renkli geçi�
 eklenir. Müzik ritmi önceki tahmini yöntemle hizalanır; yeni müzik yoktur.
 Otomatik aksiyon tespiti, gerçek speed ramp ve yüz algılama yapılmaz.
 Kullanım izni olan farklı, hareketli kesitler ve portreler kaliteyi artırır.
+
+### V15 · Kategoriye özel medya ve katalogdan aktarım
+
+Panelde kısa tasarım testi için V15 kurgu modunu seçin. V13/V14 ve ana proje değişmez.
+Portre alternatifleri (portrait-1.jpg vb.) karşılaştırma ve kazanan fotoğrafı
+sahnelerinde kullanılabilir. Kategori özel medya örnekleri:
+winner-cat-goals.mp4, winner-cat-assists.webm, winner-cat-goals-per-90.jpg,
+winner-cat-final.mp4. Bu dosyalar başka kategoriye atanmaz; özel fotoğraf
+genel klipten önce gelir. Klip kısa kalırsa fotoğraf/uygun genel medya kullanılır.
+Kaynak kliplerin sesi render edilmiyor; proje müziği ve efektler önceki gibi çalışır.
+V14'teki tahmini ritim hizalama ve kadraj korunur.
+
+Panelde **Katalogdan medyaları otomatik getir** veya **Bu oyuncunun katalog
+medyasını getir** düğmesini kullanın. Terminal alternatifi:
+
+    node football-medya-aktar.js mbappe-ucl-2026-v3
+    node football-medya-aktar.js mbappe-ucl-2026-v3 01-kylian-mbappe
+
+Yalnız PitchAPI ID'ye bağlı önceden incelenmiş Commons dosya sayfalarını
+kullanır. Güncel API lisansı, eser sahibi, boyut, dosya türü ve adresi
+kontrol edilir; CC BY / BY-SA kabul edilir, PDM ve ek kısıtlamalar manuel
+incelemeye bırakılır. HTTP 429/503/403 durumunda işlem durur; tekrar denemeden
+önce bekleyin. Dosyalar mevcut proje altında ve ATIF.txt ile saklanır; var
+olan medyaya yazılmaz. Yeni indirmeler ortak kütüphaneye otomatik onaylı
+olarak eklenmez: doğru kişiyi, kaynak dosyayı, lisansı ve ek hakları
+kontrol edin, panelde mevcut dosyayı seçin ve onaylayarak arşivleyin.
+Kurguya uygun gerçek gol/asist klipleri katalogda yoksa sağlanmış veya
+izinli yerel medyayı kategori alanına yükleyin; otomatik eylem tanıma yoktur.
