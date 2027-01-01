@@ -1,7 +1,7 @@
 "use strict";
 const http=require("node:http"),fs=require("node:fs"),path=require("node:path"),os=require("node:os"),crypto=require("node:crypto");
 const {spawn,spawnSync}=require("node:child_process"),{pipeline}=require("node:stream/promises"),{Transform}=require("node:stream");
-const {plan,musicFile,cutoutFile,v12PilotSeconds,isOutputName}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
+const {plan,musicFile,cutoutFile,v12PilotSeconds,isOutputName,probeClipSeconds}=require("./lib/football"),{makeProject,saveProject,copyProjectMedia,pilotProject}=require("./lib/football-proje");
 const library=require("./lib/football-library");
 const {reviewedPhotos,reviewedVideos}=require("./lib/football-photo-catalog");
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/, playerId=/^p_[A-Za-z0-9]{6}$/, leagueId=/^l_[A-Za-z0-9]{6}$/, seasonRe=/^\d{4}(?:\/\d{4})?$/;
@@ -36,13 +36,16 @@ function projectInfo(root,job){
   const options=[...reviewed,...found.filter(x=>!reviewed.some(y=>{try{return decodeURIComponent(y.page)===decodeURIComponent(x.page);}catch{return y.page===x.page;}}))];
   const saved=playerId.test(p?.id||"")?library.listAssets(root,p.id):[];
   const portrait=files.find(f=>/^portrait\./i.test(f))||null;
+  const primaryClip=["mp4","mov","webm","mkv"].map(e=>"winner."+e).find(f=>files.includes(f))||null;
+  let clipRange=null;
+  if(primaryClip){try{const range=jsonFile(path.join(dir,"players",folder,"winner-range.json"));if(range.file===primaryClip&&range.sha256===crypto.createHash("sha256").update(fs.readFileSync(path.join(dir,"players",folder,primaryClip))).digest("hex"))clipRange=range;}catch{}}
   const cutout=portrait?!!cutoutFile(path.join(dir,"players",folder),path.join(dir,"players",folder,portrait)):false;
   let attributions=[];
   const atif=path.join(dir,"players",folder,"ATIF.txt");
   if(regular(atif))attributions=fs.readFileSync(atif,"utf8").split(/\r?\n/).filter(Boolean).slice(-100);
-  return {folder,name,attributions,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,videoCandidates:reviewedVideos(p?.id),portrait,cutout,clips:files.filter(f=>!imageRe.test(f)).length};
+  return {folder,name,attributions,id:p?.id||null,goals:p?.goals,minutes:p?.minutes,files,library:saved,candidates:options,videoCandidates:reviewedVideos(p?.id),portrait,cutout,primaryClip,clipRange,clips:files.filter(f=>!imageRe.test(f)).length};
  });
- const result={job,title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:v12PilotSeconds(r.metrics.length),ready:[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait&&playerId.test(p.id||"")))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
+ const result={job,editVersion:project.editVersion||0,career:project.rounds.length===1&&project.rounds[0].left==="cristiano-ronaldo"&&project.rounds[0].right==="lionel-messi",title:project.title,subtitle:project.subtitle,source:project.source||null,seconds:scenes.reduce((a,s)=>a+s.duration,0),rounds:project.rounds.length,pilotPairs:project.rounds.map((r,i)=>({index:i,left:r.left,right:r.right,seconds:v12PilotSeconds(r.metrics.length),ready:[r.left,r.right].every(f=>players.some(p=>p.folder===f&&p.portrait&&playerId.test(p.id||"")))})),metrics:project.rounds[0].metrics.map(m=>m.title),players,music:!!musicFile(root,job),outputs:[]};
  const videoDir=path.join(dir,"Videos");
  if(fs.existsSync(videoDir)){
   result.outputs=fs.readdirSync(safeDir(videoDir)).filter(name=>isOutputName(job,name)&&regular(path.join(videoDir,name))).sort((a,b)=>fs.statSync(path.join(videoDir,b)).mtimeMs-fs.statSync(path.join(videoDir,a)).mtimeMs);
@@ -66,8 +69,9 @@ function validateMedia(file,ext,probe){
 async function upload(root,u,req,probe){
  const job=u.searchParams.get("job"),folder=u.searchParams.get("player"),kind=u.searchParams.get("kind"),ext=String(u.searchParams.get("ext")||"").toLowerCase();
  const isMusic=kind==="music",dir=isMusic?projectDir(root,job):playerDir(root,job,folder);
+ const isCutout=kind==="portrait-cutout"&&ext==="png";
  const picture=["jpg","jpeg","png","webp"].includes(ext),clip=["mp4","mov","webm","mkv"].includes(ext);
- check(kind&&kind.length<=64&&((portraitRe.test(kind||"")&&picture)||(winnerRe.test(kind||"")&&(picture||clip))||(isMusic&&["wav","mp3","m4a","ogg","flac"].includes(ext))),"Desteklenmeyen medya türü.");
+ check(kind&&kind.length<=64&&(isCutout||(portraitRe.test(kind||"")&&picture)||(winnerRe.test(kind||"")&&(picture||clip))||(isMusic&&["wav","mp3","m4a","ogg","flac"].includes(ext))),"Desteklenmeyen medya türü.");
  const name=kind+"."+ext,target=path.join(dir,name),credit=String(u.searchParams.get("credit")||"").trim(),license=String(u.searchParams.get("license")||"").trim(),source=String(u.searchParams.get("source")||"").trim();
  check(u.searchParams.get("confirmed")==="yes"&&credit&&license&&source&&[credit,license,source].every(x=>x.length<=500&&!/[\x00-\x1f]/.test(x)),"Kullanım izni, kaynak, lisans ve atıf gerekli.");
  check(!fs.existsSync(target),"Dosya zaten var; farklı kazanan sırası seç.",409);
@@ -79,11 +83,22 @@ async function upload(root,u,req,probe){
  try{
   let n=0;await pipeline(req,new Transform({transform(c,e,cb){n+=c.length;cb(n>limit?new Error("Dosya sınırı aşıldı."):null,c);}}),fs.createWriteStream(file,{flags:"wx"}));
   validateMedia(file,ext,probe);
+  let cutMeta=null;
+  if(isCutout){
+   const original=["jpg","jpeg","png","webp"].map(e=>"portrait."+e).find(f=>regular(path.join(dir,f)));
+   check(original,"Önce ana portreyi yükle.");
+   const fmt=spawnSync(probe,["-v","error","-select_streams","v:0","-show_entries","stream=pix_fmt","-of","csv=p=0",file],{encoding:"utf8",timeout:15000});
+   check(fmt.status===0&&/^(rgba|bgra|argb|abgr|ya|gbrap)/.test(fmt.stdout.trim()),"Şeffaf alfa kanallı PNG gerekli.");
+   check(!fs.existsSync(path.join(dir,"portrait-cutout.json")),"Mevcut kesilmiş portre korunur.");
+   const sha=f=>crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
+   cutMeta={source:original,sha256:sha(path.join(dir,original)),cutoutSha256:sha(file)};
+  }
   const attribution=path.join(dir,"ATIF.txt");check(!fs.existsSync(attribution)||regular(attribution),"Atıf dosyası geçersiz.",403);
   fs.copyFileSync(file,target,fs.constants.COPYFILE_EXCL);
   try{fs.appendFileSync(attribution,name+" | "+credit+" | "+license+" | "+source+"\n");}catch(e){fs.unlinkSync(target);throw e;}
+  if(cutMeta)try{fs.writeFileSync(path.join(dir,"portrait-cutout.json"),JSON.stringify(cutMeta,null,2)+"\n",{flag:"wx"});}catch(e){fs.unlinkSync(target);throw e;}
   const result={file:name};
-  if(!isMusic&&u.searchParams.get("library")==="yes"){
+  if(!isMusic&&!isCutout&&u.searchParams.get("library")==="yes"){
    try{result.library=library.saveAsset(root,playerIdentity(root,job,folder),name,target,{credit,license,source,confirmed:true});}
    catch(e){result.libraryWarning=e.message;}
   }
@@ -119,7 +134,7 @@ function createServer({root=__dirname,port=4174,probe,spawnFn=spawn}={}){
    if(req.method==="GET"&&route==="/media"){
     check((req.headers.cookie||"").split(/;\s*/).includes("FootballStudioSession="+token),"Oturum gerekli.",403);
     let dir,name=q("file");const job=q("job");
-    if(q("player")){check(mediaRe.test(name||""),"Geçersiz medya.");dir=playerDir(root,job,q("player"));}
+    if(q("player")){check(mediaRe.test(name||"")||name==="portrait-cutout.png","Geçersiz medya.");dir=playerDir(root,job,q("player"));}
     else{check(isOutputName(job,name),"Geçersiz çıktı.");dir=safeDir(path.join(projectDir(root,job),"Videos"));}
     const f=path.join(dir,name);check(regular(f),"Medya bulunamadı.",404);const size=fs.statSync(f).size,type=mime[path.extname(f).slice(1).toLowerCase()];
     let from=0,to=size-1,status=200;const range=req.headers.range;
@@ -183,7 +198,22 @@ function createServer({root=__dirname,port=4174,probe,spawnFn=spawn}={}){
      return respond(start("football-medya-aktar.js",[b.job,...(b.player?[b.player]:[])]));
     }
     if(b.action==="search"){const {project}=getProject(root,b.job),args=[b.job];if(b.player){check(Object.hasOwn(project.players,b.player),"Oyuncu bulunamadı.");args.push("--oyuncu",b.player);if(b.query){check(typeof b.query==="string"&&b.query.length<=100,"Geçersiz sorgu.");args.push("--sorgu",b.query);}}return respond(start("football-medya.js",args));}
-    if(b.action==="render"){const p=projectInfo(root,b.job);check(p.players.every(x=>x.portrait),"Önce eksik portreleri yükle.");check(b.approved===true,"Medya ve istatistik onayı gerekli.");const args=[b.job,...(b.preview===true?["--preview"]:[])];if(b.replace===true)args.push("--yeniden");return respond(start("football-yap.js",args));}
+    if(b.action==="career-upgrade"){
+     getProject(root,b.job);const r=require("./football-kariyer").upgradeCareer(root,b.job);return respond({seconds:r.seconds,unchanged:!!r.unchanged});
+    }
+    if(b.action==="clip-range"){
+     const dir=playerDir(root,b.job,b.player);
+     const file=["mp4","mov","webm","mkv"].map(e=>"winner."+e).find(f=>regular(path.join(dir,f)));
+     check(file,"Ana kazanan videosu yok.");
+     const full=path.join(dir,file),duration=probeClipSeconds(probe||require("./ff-yol").ffprobe,full);
+     check(Number.isFinite(duration)&&typeof b.start==="number"&&typeof b.end==="number"&&Number.isFinite(b.start)&&Number.isFinite(b.end)&&b.start>=0&&b.end<=duration&&b.end-b.start>=4.1,"Kaynak içinde en az 4.1 saniyelik kesit seç.");
+     const dest=path.join(dir,"winner-range.json"),tmp=dest+"."+crypto.randomUUID()+".tmp";
+     check(!fs.existsSync(dest)||regular(dest),"Geçersiz kesit dosyası.");
+     const range={file,start:b.start,end:b.end,sha256:crypto.createHash("sha256").update(fs.readFileSync(full)).digest("hex")};
+     try{fs.writeFileSync(tmp,JSON.stringify(range,null,2)+"\n",{flag:"wx"});fs.renameSync(tmp,dest);}finally{if(fs.existsSync(tmp))fs.unlinkSync(tmp);}
+     return respond(range);
+    }
+    if(b.action==="render"){const p=projectInfo(root,b.job);check(p.players.every(x=>x.portrait),"Önce eksik portreleri yükle.");check(b.approved===true||b.preview===true,"Medya ve istatistik onayı gerekli.");if(p.editVersion===17&&b.preview!==true)check(p.music&&p.players.every(x=>x.primaryClip&&x.clipRange),"Final için müzik ve iki ana kazanan kesiti gerekli.");const args=[b.job,...(b.preview===true?["--preview"]:[])];if(b.replace===true)args.push("--yeniden");return respond(start("football-yap.js",args));}
     fail(400,"Bilinmeyen işlem.");
    }
    fail(404,"Bulunamadı.");
