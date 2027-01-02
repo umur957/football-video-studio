@@ -5,6 +5,8 @@ Biçim: [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/). Sürümler [Se
 ## [Yayınlanmamış]
 
 ### Eklenenler
+- **Football Studio VS dönüştürücü:** mevcut dikey VS işinin sayıları ve onaylı yerel fotoğrafları ayrı bir yatay işe aktarır; ortak varlıklar ve eski çıktı korunur.
+- **VS terminali (`vs-olustur.js`):** panelle uyumlu iş tanımı, otomatik sayı metinleri ve kategori skoru, beraberlik desteği, isteğe bağlı yerel JPEG'lerle render; mevcut işler ezilmez.
 - **Chatterbox ses motoru (`--motor chatterbox`, MIT):** yerel, anahtarsız, **Türkçe dahil 23 dil**, duygu/vurgu ayarlı (`CHATTERBOX_VURGU`). `lib/ses-motor-chatterbox.js` + `lib/chatterbox_synth.py`; uzun metni ≤280 karakterlik cümle parçalarına bölüp 180 ms sessizlikle birleştirir. `CHATTERBOX_REFERANS_WAV` ile ton taklidi (yalnız kendi ya da izinli ses). Otomatik sıraya girmez, açıkça seçilir. RTX 5060'ta torch 2.7.1+cu128 ile Türkçe denendi: 7,8 sn ses, ilk çağrıda model indirme/yükleme dahil 2,5 dk; Whisper metni doğru geri okudu.
 - **3B modelden tanıtım videosu (`model-video.js`, Blender):** `.glb .gltf .obj .fbx .stl .ply` modeli ortalar, ölçekler, 3 ışıklı stüdyo + zemin gölgesi kurar, kamerayı etrafında döndürüp H.264 MP4 basar (dikey/yatay/kare, EEVEE ya da Cycles GPU). Blender yalnız komut satırından çağrılır (`lib/blender.js`, `lib/blender_sahne.py`); `BLENDER_YOL` boşsa kendiliğinden bulunur. Blender 5.3 ile denendi: 3 sn dikey 72 kare ≈ 1 dk.
 - **ComfyUI görsel servisi:** `gorsel-uret.js` `COMFYUI_URL` (yalnız yerel adres) + `COMFYUI_MODEL` ya da kendi iş akışı (`COMFYUI_IS_AKISI`, `{{prompt}}` vb.) varsa önce kullanıcının kendi ComfyUI'sini dener, olmazsa Pollinations'a düşer (`lib/comfyui.js`).
@@ -475,3 +477,13 @@ Paralel çalışan grupların birbirine bıraktığı boşluklar kapatıldı; ay
 
 ## [1.0.0]
 İlk sürüm: panel, senaryo/görsel/ses/video zinciri, VS Shorts, trend/viral analizi, video indirici.
+
+
+## Football Studio — deneysel dal
+
+- Manuel futbolcu fotoğraf kütüphanesi, yatay 720p/1080p, kategori karşılaştırması → ayrı kazanan sahnesi ve yumuşak geçişler; çoklu karşılaşma JSON planı.
+- İlk sürüm komut satırında; mevcut panel/VS korunur. Ses ve GPU kodlama henüz eklenmedi.
+
+- Kazanan görseli tam sığdırma, bulanık arka plan ve ayrı alt bilgi alanı. Yerel müzik dosyasından AAC ses kanalı, döngü ve fade desteği.
+
+- Football Studio V2: animasyonlu istatistik kartları, hızlı renkli kaydırma geçişi, canlı kategori skoru, alternatif kazanan görselleri ve müzik ses seviyesi normalizasyonu. Ayrıntılar: `docs/FOOTBALL-STUDIO.md`.

@@ -315,3 +315,12 @@ vidIQ'yu depodaki betikler de kullanır (`VIDIQ_KEY`, senaryo/başlık/trend/per
 - Kodu değiştirirsen ilgili testi çalıştır: `npm run test:panel` · `npm run test:indirici` · `npm run test:aiinfapp`
   (tümü: `npm test`, 860+ test, birkaç dakika). Testler ağ çağrılarını sahteler, gerçek anahtara ya da ücretli servise dokunmaz.
 - Harita: `*.js` kök betikleri = YouTube hattı · `lib/` ortak kod · `panel.js` + `panel-public/` panel · `video-indirici/` · `ai-infapp/` · `test/` · `uretim/` (çıktılar).
+
+
+## Football Studio (deneysel yerel modül)
+
+Manuel lisanslı futbolcu görselleriyle yatay VS videosu için `node football-yap.js --init`, ardından `node football-yap.js football-pilot --preview`. Kullanıcı önce `uretim/football-assets/players/` altına doğru fotoğrafları koyar. Mevcut VS hattı bundan bağımsız. `docs/FOOTBALL-STUDIO.md` kullanım ve veri biçimini açıklar. Test: `node --test test/football.test.js`.
+
+Paneldeki dikey VS aracını terminalden kurmak için `node vs-olustur.js Messi Mbappe`; ölçüleri `--olcu "GOALS|7|8"` ile de ver. Varsayılan manuel izinli JPEG; `--gorsel-ara` yalnız arar, render etmez. `node vs-yap.js <is>` ile üret. Ayrıntı: `docs/FOOTBALL-STUDIO.md`. Test: `node --test test/vs-olustur.test.js`.
+
+Dikey VS işini mevcut yatay Football Studio kurgusuna aktarmak için `node football-donustur.js <vs-işi> <yeni-iş>`; ardından `node football-yap.js <yeni-iş> --preview`. Onaylı yerel fotoğraflar ve mevcut atıflar yeni işe kopyalanır, eski işe dokunulmaz. Test: `node --test test/football-donustur.test.js`.
